@@ -493,12 +493,96 @@ details.fold .legend{margin-top:0}
 .wsrc{font-size:11.5px;color:var(--mut)}.wsrc a{color:var(--sea)}
 .wrow.shut .fn b{color:var(--mut)}
 .kwhy{margin:2px 0 8px;border:1px solid var(--line);border-radius:10px;padding:6px 9px}.kwhy>summary{font-weight:700;cursor:pointer}.ksteps{display:block;margin:6px 0;padding-left:20px}.ksteps li{margin:6px 0;padding-left:6px;border-left:3px solid var(--line)}.ksteps li.k-go{border-color:var(--go)}.ksteps li.k-mid{border-color:var(--mid)}.ksteps li.k-no{border-color:var(--no)}.ksteps li span{color:var(--mut);font-weight:600}.ksteps em{font-style:normal;font-weight:700;font-size:12px}
+/* ===== Design v2 (8 déc. 2026) : même contenu, plus beau à lire =====
+   Héros verdict dans l'esprit de l'ancienne Gwada (fond océan, mot géant coloré, anneau de note),
+   cartes douces (ombre légère au lieu des traits), une seule famille de rayons, couleurs plus franches. */
+:root{--bg:light-dark(#e9f0f2,#030f15);--app:light-dark(#f3f7f8,#06161d);--card:light-dark(#ffffff,#0c222b);--ink:light-dark(#0b2530,#e6f2f6);--mut:light-dark(#5b7480,#8eabb6);--line:light-dark(#e1e9ec,#18333d);--soft:light-dark(#edf3f5,#122b35);--sea:light-dark(#0a6f8c,#4cc0de);--seabg:light-dark(#e2f2f7,#0f3341);
+  --go:#12a06a;--mid:#e0980f;--no:#e2554a;--goL:#5ee6a8;--midL:#ffc54d;--noL:#ff8073;
+  --ocean1:#0d5a6b;--ocean2:#082f3b;
+  --sh1:light-dark(rgba(11,37,48,.06),rgba(0,0,0,.25));--sh2:light-dark(rgba(11,37,48,.18),rgba(0,0,0,.35));--sh:0 1px 2px var(--sh1),0 4px 16px -8px var(--sh2);
+  --r:14px}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.pill,.brk .bv,.verd .ring b,.rh b,.src,.days button{font-variant-numeric:tabular-nums}
+.app{background:var(--app)}
+/* en-tête */
+.head{background:color-mix(in srgb,var(--app) 86%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.brand{white-space:nowrap}.brand svg{flex:none;border-radius:7px}
+@media(min-width:401px){.brand{font-size:19px}.brand svg{width:24px;height:24px}}
+.seg{background:var(--soft)}
+.seg button[aria-pressed=true]{box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.lvchip{border-color:transparent;background:var(--soft)}
+.days button{border:1px solid light-dark(transparent,var(--line));background:var(--card);box-shadow:var(--sh)}
+.days button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);box-shadow:0 3px 10px -4px color-mix(in srgb,var(--ink) 60%,transparent)}
+.days button i{width:22px;border-radius:3px}
+.days button.far{background:transparent;box-shadow:none;border:1px dashed color-mix(in srgb,var(--mut) 55%,transparent)}
+.days button.far i{opacity:.55}
+.days button.far[aria-pressed=true]{background:var(--ink);border-style:solid}
+.rrow>button{border-color:transparent;background:var(--card);box-shadow:var(--sh)}
+.rib{gap:3px}
+.rib i{border-radius:5px;opacity:.38}
+.rib i.on{box-shadow:0 0 0 2px var(--app),0 0 0 4px var(--ink)}
+.rh{gap:6px}.rh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.rhr{flex:none}.now{white-space:nowrap}
+.rh .ds{display:none}@media(max-width:380px){.rh .dl{display:none}.rh .ds{display:inline}}
+@media(max-width:380px){.brand{font-size:0;gap:0}.brand svg{width:26px;height:26px}}
+.glfoot{margin:14px 0 0;text-align:center}
+/* bandeaux */
+.srcb{font-weight:600;font-size:12px;line-height:1.35;border-radius:12px;padding:7px 10px 7px 30px;position:relative;background:color-mix(in srgb,var(--mid) 13%,var(--card));border:1px solid color-mix(in srgb,var(--mid) 30%,transparent)}
+.srcb::before{content:"!";position:absolute;left:9px;top:8px;width:15px;height:15px;border-radius:50%;background:var(--mid);color:#fff;font:900 10px/15px Inter,sans-serif;text-align:center}
+.farw{margin:0 0 6px;font-size:12px;line-height:1.35;color:var(--mut);background:var(--soft);border-radius:12px;padding:6px 10px}
+.farw a{color:var(--sea);font-weight:700}
+/* héros verdict */
+.verd{background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--vc) 22%,transparent),transparent 60%),linear-gradient(160deg,var(--ocean1),var(--ocean2));color:#f2fafb;padding:12px 14px 9px;border-radius:20px;box-shadow:0 10px 26px -14px rgba(4,40,52,.7);--vc:var(--goL)}
+.verd.mid{background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--vc) 22%,transparent),transparent 60%),linear-gradient(160deg,var(--ocean1),var(--ocean2));--vc:var(--midL)}
+.verd.no{background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--vc) 20%,transparent),transparent 60%),linear-gradient(160deg,var(--ocean1),var(--ocean2));--vc:var(--noL)}
+.verd::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--vc)}
+.verd .vt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}
+.verd .vl{min-width:0}
+.verd .w{font:900 clamp(46px,14vw,60px)/.88 Archivo,sans-serif;letter-spacing:-.045em;color:var(--vc)}
+.verd .sp{font:800 17px/1.15 Archivo,sans-serif;margin-top:5px}
+.verd .sp small{display:inline;font:600 12.5px Inter,sans-serif;opacity:.72;margin-left:5px}
+.verd .ring{position:relative;width:76px;height:76px;flex:none}
+.verd .ring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.verd .ring circle{fill:none;stroke-width:7}
+.verd .ring .rb{stroke:rgba(255,255,255,.14)}
+.verd .ring .rf{stroke:var(--vc);stroke-linecap:round}
+.verd .ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 22px/1 Archivo,sans-serif;letter-spacing:-.02em}
+.verd .ring b small{font:700 10.5px Inter,sans-serif;opacity:.7;margin-top:2px;letter-spacing:0}
+.verd .tx{font-size:14px;line-height:1.38;margin-top:7px;color:rgba(242,250,251,.92)}
+.verd .sw{margin-top:7px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12);opacity:.6;font-weight:600}
+.verd svg.wv{opacity:.07;right:auto;left:-14px;top:auto;bottom:-18px;width:170px;height:80px}
+@media(max-width:380px){.verd .w{font-size:44px}.verd .ring{width:66px;height:66px}.verd .ring b{font-size:19px}}
+.disc{margin-top:5px}
+/* blocs, cartes, listes : ombre douce au lieu des traits */
+.best,.box,.win,.srow,.frow2,.wrow,.alt,.spotcard,details.layer,.tblw,.brk,.spbar .st,.st{border-color:light-dark(transparent,color-mix(in srgb,var(--line) 80%,transparent));box-shadow:var(--sh)}
+.best{border:1px solid color-mix(in srgb,var(--sea) 22%,transparent);background:linear-gradient(90deg,var(--seabg),var(--card) 70%)}
+.spbar .st.on{border:2px solid var(--ink);box-shadow:0 4px 12px -6px color-mix(in srgb,var(--ink) 50%,transparent);background:var(--card)}
+.pill{border-radius:9px;letter-spacing:-.01em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.win .pill,.srow .pill,.frow2 .pill,.wrow .pill{color:#fff}
+.freeb{background:var(--seabg);border-color:transparent}
+.obsb button{border-color:transparent;background:var(--card);box-shadow:var(--sh)}
+/* briques : titre, gros chiffre, sous-texte, pastille */
+.tiles{gap:8px}
+.brk{border-radius:16px;padding:9px 11px 10px 12px}
+.brk::before{width:auto;right:auto;left:12px;top:0;bottom:auto;height:3px;width:26px;border-radius:0 0 3px 3px}
+.brk .bk{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:800}
+.brk .bv{font-size:28px;letter-spacing:-.03em;margin-top:1px}
+.brk .bx{border-top:1px solid var(--line)}
+.btag{border-radius:99px;padding:2px 9px}
+.warn{border-radius:var(--r)}
+details.layer{border-radius:16px}
+details.layer>summary h3{font-size:15px}
+.sec{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+/* onglets du bas */
+.tabs{background:color-mix(in srgb,var(--card) 90%,transparent);border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tabs button{position:relative}
+.tabs button[aria-selected=true]::before{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:0 0 3px 3px;background:var(--sea)}
+.tabs button[aria-selected=true] svg{stroke-width:2.4}
 </style>
 
 <div class="app" id="app">
   <header class="head">
     <div class="hrow">
-      <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sea)" stroke-width="2.4" stroke-linecap="round"><path d="M2 15c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/><path d="M2 20c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".5"/><path d="M5 10c1-4 5-6 9-5-2 1-3 3-2 5"/></svg>Surf Check</div>
+      <div class="brand"><svg aria-hidden="true" viewBox="0 0 512 512"><defs><linearGradient id="lgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset=".6" stop-color="#ff5f6d"/><stop offset="1" stop-color="#c2456f"/></linearGradient><clipPath id="lgc"><rect width="512" height="512" rx="114"/></clipPath></defs><g clip-path="url(#lgc)"><rect width="512" height="512" fill="url(#lgs)"/><circle cx="256" cy="318" r="132" fill="#ffe08a"/><path d="M0 318 C40 300 80 300 128 318 S216 336 256 318 344 300 384 318 472 336 512 318 V512 H0Z" fill="#0b2a4a"/><g transform="translate(262 258) rotate(20) scale(.9)"><path d="M0 -190 C58 -130 62 70 38 170 Q0 200 -38 170 C-62 70 -58 -130 0 -190Z" fill="#fff"/><path d="M0 -176 V182" stroke="#c2456f" stroke-width="5" opacity=".3"/><path d="M-30 10 L-8 34 L34 -22" fill="none" stroke="#12a06a" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M40 430 C90 410 130 410 176 430 S270 450 320 430 420 410 472 430" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity="0.55"/></g></svg>Surf Check</div>
       <div class="seg" id="sport"><button aria-pressed="true" data-s="surf">Surf</button><button aria-pressed="false" data-s="kite">Kite</button><button aria-pressed="false" data-s="wing">Wing</button></div>
       <button class="lvchip" id="lvchip"></button>
     </div>
@@ -629,11 +713,11 @@ async function fetchLive(region,ms){
   else{
     /* Appels de fiabilité en parallèle : s'ils échouent ou traînent, les prévisions restent affichées sans l'indice. */
     const extra=Promise.allSettled([
-      getJSON(`${MARINE}?latitude=${wlat}&longitude=${wlon}&hourly=wave_height&models=${WM.join(",")}&timezone=${tz}&forecast_days=7&cell_selection=sea${KEY}`,ms),
-      getJSON(`${FORECAST}?latitude=${lat}&longitude=${lon}&hourly=wind_speed_10m&models=${FM.join(",")}&timezone=${tz}&forecast_days=7&wind_speed_unit=kn${cs}${KEY}`,ms)]);
+      getJSON(`${MARINE}?latitude=${wlat}&longitude=${wlon}&hourly=wave_height&models=${WM.join(",")}&timezone=${tz}&forecast_days=10&cell_selection=sea${KEY}`,ms),
+      getJSON(`${FORECAST}?latitude=${lat}&longitude=${lon}&hourly=wind_speed_10m&models=${FM.join(",")}&timezone=${tz}&forecast_days=10&wind_speed_unit=kn${cs}${KEY}`,ms)]);
     [m,w]=await Promise.all([
-      getJSON(`${MARINE}?latitude=${wlat}&longitude=${wlon}&hourly=${M_VARS}&timezone=${tz}&forecast_days=7&cell_selection=sea${KEY}`,ms),
-      getJSON(`${FORECAST}?latitude=${lat}&longitude=${lon}&hourly=${W_VARS}&timezone=${tz}&forecast_days=7&wind_speed_unit=kn${cs}${KEY}`,ms)]);
+      getJSON(`${MARINE}?latitude=${wlat}&longitude=${wlon}&hourly=${M_VARS}&timezone=${tz}&forecast_days=10&cell_selection=sea${KEY}`,ms),
+      getJSON(`${FORECAST}?latitude=${lat}&longitude=${lon}&hourly=${W_VARS}&timezone=${tz}&forecast_days=10&wind_speed_unit=kn${cs}${KEY}`,ms)]);
     const ex=await within(extra,1500).catch(()=>null);
     if(ex){if(ex[0].status==="fulfilled")em=ex[0].value;if(ex[1].status==="fulfilled")ew=ex[1].value}
   }
@@ -642,7 +726,7 @@ async function fetchLive(region,ms){
   const byPt={};pts.forEach((p,i)=>byPt[p]={m:M[i].hourly,w:W[i].hourly,off:W[i].utc_offset_seconds,e:(EM||EW)?{m:EM&&EM[i]?EM[i].hourly:null,w:EW&&EW[i]?EW[i].hourly:null}:null});
   const data={};
   for(const s of region.spots){const d=byPt[s.pt];const rows=[];
-    for(let i=0;i<d.m.time.length;i++){const h=+d.m.time[i].slice(11,13);if(h<5||h>19)continue;rows.push(row(hour(d.m,d.w,i,s,d.e)))}
+    for(let i=0;i<d.m.time.length;i++){const h=+d.m.time[i].slice(11,13);if(h<5||h>19)continue;if(d.m.wave_height&&d.m.wave_height[i]==null)continue;rows.push(row(hour(d.m,d.w,i,s,d.e)))}
     data[s.id]=rows}
   return {data,off:byPt[pts[0]].off,at:Date.now()};
 }
@@ -697,7 +781,7 @@ const allDates=[...new Set(D.data[REGION.spots[0].id].map(a=>a[0].slice(0,10)))]
 const nowLocal=()=>new Date(Date.now()+(D.off??-14400)*1000).toISOString().slice(0,16);
 const NOWS=nowLocal();
 let firstDate=allDates.find(d=>d>=NOWS.slice(0,10))||allDates[allDates.length-1];
-const DATES=allDates.slice(allDates.indexOf(firstDate),allDates.indexOf(firstDate)+7);
+const DATES=allDates.slice(allDates.indexOf(firstDate),allDates.indexOf(firstDate)+10);
 const stale=firstDate!==NOWS.slice(0,10);
 const NOW={day:0,hr:clamp(stale?2:+NOWS.slice(11,13)-H0,0,NH-1)};
 const IDX={};for(const s of SP){IDX[s.id]={};D.data[s.id].forEach(a=>{IDX[s.id][a[0]]=a})}
@@ -730,7 +814,7 @@ const fmt=(x,n=1)=>x==null?'–':EN?(+x).toFixed(n):(+x).toFixed(n).replace('.',
 const taille=h=>h<0.3?'ankle high':h<0.6?'knee high':h<0.9?'waist high':h<1.3?'chest high':h<1.8?'head high':h<2.6?'overhead':'double overhead';
 const bodyFrac=h=>clamp(h/1.75,0.04,1.35);
 /* ---------- état ---------- */
-const DEF={L:0,board:'foamie',weight:75,favs:['helleux','bananier','stfrancois'],scope:'all',hu:'m',wu:'kn',onb:false,alert:true,thr:7};
+const DEF={L:0,board:'foamie',weight:75,favs:['helleux','bananier','stfrancois'],scope:'all',hu:'m',wu:'kn',onb:false,alert:true,thr:7,theme:'auto'};
 let P=Object.assign({},DEF);
 /* window.name garde le profil quand le stockage est bloqué (aperçu protégé), y compris au rechargement pour changer de langue */
 const WN=()=>{try{return JSON.parse(window.name)||{}}catch(e){return {}}};
@@ -826,12 +910,12 @@ function planche(h){const L=P.L;if(L===0)return h<0.9?'Foamie or 8 to 9 ft longb
 function ribScores(day){return Array.from({length:NH},(_,h)=>{const b=bestAt(day,h);return b?b.v:null})}
 function renderTime(){
   {const c=$('srcchip'),t=D.at?SCEngine.hm(D.at,D.off):'';c.className='src '+(D.src==='live'?'live':'old');c.textContent=D.src==='live'?'Live · '+t:D.src==='cache'?'Offline · '+t:'Frozen · '+t;c.title=D.src==='live'?'Forecast loaded live at '+t+'. Tap to refresh.':srcWhy()+' Tap to try again.';c.onclick=()=>{try{sessionStorage.setItem('sc_force','1')}catch(e){}location.reload()}}
-  $('days').innerHTML=DATES.map((d,i)=>{const m=Math.max(...(S.wing?wingRib:S.kite?kiteRib:ribScores)(i).filter((v,h)=>v!=null&&!isPast(i,h)),0);return `<button data-day="${i}" aria-pressed="${i===S.day}"><span>${i===0&&!stale?'Today':JC[dow(i)]} <small>${dnum(i)}</small></span><i style="background:${col(m)}"></i></button>`}).join('');
+  $('days').innerHTML=DATES.map((d,i)=>{const m=Math.max(...(S.wing?wingRib:S.kite?kiteRib:ribScores)(i).filter((v,h)=>v!=null&&!isPast(i,h)),0);return `<button data-day="${i}" aria-pressed="${i===S.day}"${dayAhead(i)>=7?' class="far" title="Prévision lointaine, moins fiable"':''}><span>${i===0&&!stale?'Today':JC[dow(i)]} <small>${dnum(i)}</small></span><i style="background:${col(m)}"></i></button>`}).join('');
   const rib=$('rib');if(rib.children.length!==NH)rib.innerHTML='<i></i>'.repeat(NH);
   const sc=S.wing?wingRib(S.day):S.kite?kiteRib(S.day):S.pin?Array.from({length:NH},(_,h)=>SC(S.pin,S.day,h,P.L)):ribScores(S.day);
   [...rib.children].forEach((c,h)=>{c.style.background=col(sc[h]);c.className=(h===S.hr?'on':'')+(isPast(S.day,h)?' past':'')});
   rib.setAttribute('aria-valuetext',When(S.day,S.hr));
-  $('rlab').textContent=`${JOURS[dow(S.day)][0].toUpperCase()+JOURS[dow(S.day)].slice(1)} ${dnum(S.day)} ${MOIS[+DATES[S.day].slice(5,7)-1]} · ${HH(H0+S.hr)}`;
+  $('rlab').innerHTML=`<span class="dl">${JOURS[dow(S.day)][0].toUpperCase()+JOURS[dow(S.day)].slice(1)}</span><span class="ds">${JC[dow(S.day)]}</span> ${dnum(S.day)} ${MOIS[+DATES[S.day].slice(5,7)-1]} · ${HH(H0+S.hr)}`;
   $('nowb').hidden=S.day===NOW.day&&S.hr===NOW.hr;
   $('prev').disabled=S.day===0&&S.hr===0;$('next').disabled=S.day===DATES.length-1&&S.hr===NH-1;
   $('lvchip').textContent=(innerWidth<430?LVS:LV)[P.L]+' ▾';$('lvchip').title=LV[P.L];
@@ -935,15 +1019,19 @@ function obsRow(s,r){if(!r||S.day!==0||S.hr>NOW.hr)return '';const o=obsFind(s.i
 function obsBox(){const a=obsAll();return '<div class="box"><h3>My reports</h3><p class="small">'+(a.length?a.length+' “How was it?” report(s). They stay on your phone: copy and send them to help us correct the forecasts.':'After a session, answer “How was it?” under the verdict. Your reports stay on your phone.')+'</p>'+(a.length?'<button class="btn ghost" data-obscopy="1">Copy my reports</button><p class="small" id="obsmsg"></p>':'')+'</div>'}
 /* Accord entre modèles météo (r.fb, calculé par engine.js) : rien n'est affiché quand ils sont d'accord ou que l'info manque. */
 function relLine(r){if(!r||!r.fb)return '';const t=r.fb===3?'To be confirmed: weather models disagree on swell and wind at this time. Check a webcam.':r.fb===1?'To be confirmed: weather models disagree on swell size at this time. Check a webcam.':'To be confirmed: weather models disagree on wind strength at this time. Check a webcam.';return '<p class="relw">'+t+'</p>'}
+/* Jours lointains (10 jours depuis le 8 déc. 2026). Fiabilité : NOAA SciJinks, « How Reliable Are Weather Forecasts? » (scijinks.gov/forecast-reliability) :
+   à 7 jours, juste environ 8 fois sur 10 ; à 10 jours et plus, environ 1 fois sur 2. */
+function dayAhead(i){const a=Date.parse(DATES[i]+'T12:00Z'),b=Date.parse(NOWS.slice(0,10)+'T12:00Z');return Math.round((a-b)/864e5)}
+function farNote(){const n=dayAhead(S.day);if(n<7)return '';return `<p class="farw">In ${n} days: less reliable forecast. A 7-day forecast is right about 8 times out of 10, a 10-day one about half the time (<a href="https://scijinks.gov/forecast-reliability" target="_blank" rel="noopener">NOAA</a>). Check again the day before.</p>`}
 function verdictView(){
   const c=cur();if(!c)return '<p>No data for this time slot.</p>';
   const s=c.s,v=c.v,r=R(s.id,S.day,S.hr),L=P.L;let bw=bestWeek(),bwAll=false;if(P.scope==='favs'){const ba=bestWeek(true);if(ba&&(!bw||ba.v>=bw.v+1)){bw=ba;bwAll=true}}
   const rk=rank(S.day,S.hr).filter(x=>x.s.id!==s.id).slice(0,4);
   let h=(D.src!=='live'?`<div class="srcb">${srcWhy()} ${D.src==='cache'?'You’re seeing the last forecast received, from ':'You’re seeing a frozen forecast shipped with the app, from '}${esc(D.generated)}.</div>`:'');
+  h+=farNote();
   h+=spotStrip(s.id);
-  if(L===0&&!P.glSeen)h+=`<p class="glhint"><span class="gl0">Underlined words</span>: tap them for the meaning.</p>`;
   h+=`<div class="lead"><div><h2>${c.pinned?'Your spot':'The best for you'}</h2><small>${c.pinned?'Picked by you':P.scope==='favs'?'Among your favourites':L===0?'Among the safe spots of '+RW('ile'):RW('sur')} · ${c.pinned?'<button class="link" data-unpin="1">↺ The best</button>':`<button class="link" data-scope="1">${P.scope==='favs'?RW('toute'):'My favourites'}</button>`}</small></div><div class="lr">${spotNav()}</div></div>`;
-  h+=`<div class="verd ${cls(v)}" id="verd">${wv}<div class="vt"><div class="w">${WORD(v)}</div><div class="sc">${fmt(v)}<small>/10</small></div></div><div class="sp">${esc(s.name)}<small>${esc(s.zone)}</small></div><div class="tx">${esc(When(S.day,S.hr))}. ${esc(sentence(r,v,s))}</div><div class="sw"><span>‹ earlier</span><span>swipe to change the hour</span><span>later ›</span></div></div><p class="disc">The score is a guide, not a safety guarantee.</p>`;h+=relLine(r);h+=obsRow(s,r);
+  h+=`<div class="verd ${cls(v)}" id="verd">${wv}<div class="vt"><div class="vl"><div class="w">${WORD(v)}</div><div class="sp">${esc(s.name)}<small>${esc(s.zone)}</small></div></div><div class="ring" aria-label="${fmt(v)}/10"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="rb" cx="38" cy="38" r="32"/><circle class="rf" cx="38" cy="38" r="32" stroke-dasharray="${(Math.max(0.15,v)/10*201.06).toFixed(1)} 201.06"/></svg><b>${fmt(v)}<small>/10</small></b></div></div><div class="tx">${esc(When(S.day,S.hr))}. ${esc(sentence(r,v,s))}</div><div class="sw"><span>‹ earlier</span><span>swipe to change the hour</span><span>later ›</span></div></div><p class="disc">The score is a guide, not a safety guarantee.</p>`;h+=relLine(r);h+=obsRow(s,r);
   if(bw&&!(bw.d===S.day&&bw.h===S.hr&&bw.s.id===s.id)&&bw.v>v+0.3)h+=`<button class="best" data-jump="${bw.d},${bw.h},${bw.s.id}"><span class="pill" style="background:${col(bw.v)}">${fmt(bw.v)}</span><span>Best slot of the week${bwAll?' (outside favourites)':''}: <b>${esc(When(bw.d,bw.h))}, ${esc(bw.s.name)}</b></span></button>`;
   h+=`<button class="freeb" data-free="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Got 2 hours? Where to go</button>`;
   h+=`<div class="tiles top">${tiles(r,s)}</div>${r.h2?`<p class="hint h2l">Secondary swell: ${H(r.h2)} · ${fmt(r.p2,0)} s · ${card(r.d2)}</p>`:''}`;
@@ -963,6 +1051,7 @@ function verdictView(){
   if(rk.length)h+=F('alts',`<h3>Elsewhere at ${HH(H0+S.hr)}</h3>`,`${esc(rk[0].s.name)} ${fmt(rk[0].v)}`,`<div class="alts">${rk.map(x=>`<button class="alt" data-pin="${x.s.id}"><span class="pill" style="background:${col(x.v)}">${fmt(x.v)}</span><span>${esc(x.s.name)}<small>${esc(x.s.zone)}</small></span></button>`).join('')}</div>`);
   h+=F('links',`<h3>Links, webcams, Insta</h3>`,'forecasts, local accounts',liveRow(s)+linksBlock(s));
   const ph=photosOf(s.id);if(ph.length)h+=F('photos',`<h3>Spot photos</h3>`,`${ph.length} photo${ph.length>1?'s':''}`,photosBlock(s,true));
+  if(L===0)h+=`<p class="glhint glfoot"><span class="gl0">Underlined words</span>: tap them for the meaning.</p>`;
   return h}
 let ORTHO=null;const orthoOf=id=>{if(ORTHO===null){ORTHO={};let t=document.getElementById('portho').textContent;if(t.length>10){try{ORTHO=JSON.parse(t)}catch(e){}}else{fetch('regions/'+REGION.id+'.ortho.json').then(r=>r.json()).then(j=>{ORTHO=j;render(true)}).catch(()=>{})}}return ORTHO[id]||null};
 const DIRL=d=>d==null?'':['from the north','from the north-northeast','from the northeast','from the east-northeast','from the east','from the east-southeast','from the southeast','from the south-southeast','from the south','from the south-southwest','from the southwest','from the west-southwest','from the west','from the west-northwest','from the northwest','from the north-northwest'][Math.round(d/22.5)%16];
@@ -1242,7 +1331,7 @@ function meView(){
   h+=`<div class="box"><h3>Your board and weight</h3><div class="opt" data-set="board">${[['foamie','Foamie'],['long','Longboard'],['fish','Fish / hybrid'],['short','Shortboard']].map(([k,x])=>`<button data-v="${k}" aria-pressed="${P.board===k}">${x}</button>`).join('')}</div><div class="frow" style="margin-top:8px"><span>Weight</span><b>${P.weight} kg</b></div><input type="range" id="weight" min="35" max="120" value="${P.weight}" aria-label="Weight"><p class="small">Used for board advice, and for kite size in the Kite tab.</p></div>`;
   h+=`<div class="box"><h3>Your favourites</h3>${P.favs.length?P.favs.map(id=>{const s=byId[id];return s?`<div class="frow"><span>${esc(s.name)} <span class="small">· ${esc(s.zone)}</span></span><button class="star" data-fav="${id}" aria-pressed="true" aria-label="Remove">★</button></div>`:''}).join(''):'<p class="small">No favourites yet. Add some from the map with the star.</p>'}</div>`;
   h+=`<div class="box"><h3>Alerts</h3><div class="frow"><span>Tell me when it’s good for me</span><div class="seg" data-set="alert"><button data-v="1" aria-pressed="${P.alert}">Yes</button><button data-v="0" aria-pressed="${!P.alert}">No</button></div></div>${P.alert?`<div class="frow"><span>Minimum score</span><b>${fmt(P.thr)}</b></div><input type="range" id="thr" min="5" max="9" step="0.5" value="${P.thr}" aria-label="Minimum score"><div class="notif"><i></i><div><b>Surf Check</b><br>${nxt?`${esc(When(nxt.d,nxt.h))}: ${esc(nxt.s.name)} at ${fmt(nxt.v)}. ${nxt.v>=8?'It’s firing.':'Good session ahead.'}`:'Nothing at that level this week on your favourites: no notification.'}</div></div><p class="small">Preview: real notifications need the installed version of the app.</p>`:''}</div>`;
-  h+=`<div class="box"><h3>Units and language</h3><div class="frow"><span>Waves</span><div class="seg" data-set="hu"><button data-v="m" aria-pressed="${P.hu==='m'}">metres</button><button data-v="ft" aria-pressed="${P.hu==='ft'}">feet</button></div></div><div class="frow"><span>Wind</span><div class="seg" data-set="wu"><button data-v="kn" aria-pressed="${P.wu==='kn'}">knots</button><button data-v="kmh" aria-pressed="${P.wu==='kmh'}">km/h</button></div></div><div class="frow"><span>Language</span><div class="seg"><button data-lang="fr" aria-pressed="${!EN}">Français</button><button data-lang="en" aria-pressed="${EN}">English</button></div></div>${regionRow()}</div>`;
+  h+=`<div class="box"><h3>Units and language</h3><div class="frow"><span>Theme</span><div class="seg" data-set="theme"><button data-v="auto" aria-pressed="${(P.theme||'auto')==='auto'}">Auto</button><button data-v="light" aria-pressed="${P.theme==='light'}">Light</button><button data-v="dark" aria-pressed="${P.theme==='dark'}">Dark</button></div></div><div class="frow"><span>Waves</span><div class="seg" data-set="hu"><button data-v="m" aria-pressed="${P.hu==='m'}">metres</button><button data-v="ft" aria-pressed="${P.hu==='ft'}">feet</button></div></div><div class="frow"><span>Wind</span><div class="seg" data-set="wu"><button data-v="kn" aria-pressed="${P.wu==='kn'}">knots</button><button data-v="kmh" aria-pressed="${P.wu==='kmh'}">km/h</button></div></div><div class="frow"><span>Language</span><div class="seg"><button data-lang="fr" aria-pressed="${!EN}">Français</button><button data-lang="en" aria-pressed="${EN}">English</button></div></div>${regionRow()}</div>`;
   h+=obsBox();
   h+=lexBox();
   h+=`<button class="btn ghost" data-redo="1">Redo the welcome</button>`;
@@ -1440,13 +1529,15 @@ function obView(){const i=S.ob,st=OBS[i];
   return h}
 /* ---------- rendu ---------- */
 const ICON={wing:'<path d="M5 20C6 12 10 6 19 3c-1 6-3 11-8 15"/><path d="M5 20l6-2M3 21h18"/>',verdict:'<path d="M4 15c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3"/><circle cx="12" cy="6" r="2.5"/>',carte:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',semaine:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',moi:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
-const TABN={verdict:'Verdict',carte:'Spots',semaine:'Week',wing:'Wing',moi:'Me'};
-function render(keep){
+const TABN={verdict:'Verdict',carte:'Spots',semaine:'Week',moi:'Me'};
+/* Thème choisi dans Moi : auto (celui du téléphone), clair ou sombre. */
+function applyTheme(){const t=P.theme||'auto',r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t}
+function render(keep){applyTheme();
   const m=$('main');const st=keep?window.scrollY:0;
   m.innerHTML=S.wing?wingView():S.kite?kiteView():{verdict:verdictView,carte:mapView,semaine:weekView,moi:meView}[S.tab]();
   bindCompass();
   if(!keep)window.scrollTo(0,0);
-  $('tabs').innerHTML=Object.keys(TABN).map(k=>`<button role="tab" data-tab="${k}" aria-selected="${S.wing?k==='wing':S.tab===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${TABN[k]}</button>`).join('');
+  $('tabs').innerHTML=Object.keys(TABN).map(k=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${TABN[k]}</button>`).join('');
   [...$('sport').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===(S.wing?'wing':S.kite?'kite':'surf')));
   renderTime();
   bindSpbar();
@@ -1483,7 +1574,7 @@ rib.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){step(-1);e.preventDef
 let sx=null,sy=null;
 $('main').addEventListener('pointerdown',e=>{if(e.target.closest('#verd')){sx=e.clientX;sy=e.clientY}else sx=null});
 $('main').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1)});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.kite=false;if(b.dataset.tab==='wing'){S.wing=true;render();return}S.back=null;S.tab=b.dataset.tab;S.wing=false;S.zone=null;render()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.kite=false;S.wing=false;S.back=null;S.tab=b.dataset.tab;S.wing=false;S.zone=null;render()}});
 function act(e){const t=e.target;
   const q=sel=>t.closest(sel);let b;
   if((b=q('[data-obs],[data-obsw],[data-obsundo]'))){const c=cur();const r=c&&R(c.s.id,S.day,S.hr);if(!r)return;const k=obsKey(c.s.id,r.t);let a=obsAll();
