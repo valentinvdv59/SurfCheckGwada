@@ -525,6 +525,12 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .rh .ds{display:none}@media(max-width:380px){.rh .dl{display:none}.rh .ds{display:inline}}
 @media(max-width:380px){.brand{font-size:0;gap:0}.brand svg{width:26px;height:26px}}
 .glfoot{margin:14px 0 0;text-align:center}
+.favg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.favr{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:5px 8px;text-align:left;min-width:0}
+.favr span{flex:1;min-width:0;line-height:1.15}.favr b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.favr small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.favr i{font-style:normal;font-size:19px;line-height:1;color:var(--mut);flex:none}.favr[aria-pressed=true]{border-color:color-mix(in srgb,#e8a20c 55%,transparent);background:color-mix(in srgb,#e8a20c 9%,var(--card))}.favr[aria-pressed=true] i{color:#e8a20c}
+.zdet{margin:8px 0 0;background:rgba(255,255,255,.06);border-radius:12px}.zdet>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:8px 10px;font-weight:800;font-size:13.5px;cursor:pointer}.zdet>summary::-webkit-details-marker{display:none}.zdet>summary span{margin-left:auto;font-size:12px;font-weight:600;opacity:.7}.zdet>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 2px 0 0;opacity:.7}.zdet[open]>summary::after{transform:rotate(-135deg);margin-top:3px}.zdet .zinfo{margin:0;background:none;padding:0 10px 10px}
+.bminfo{margin-top:8px}
 /* bandeaux */
 .srcb{font-weight:600;font-size:12px;line-height:1.35;border-radius:12px;padding:7px 10px 7px 30px;position:relative;background:color-mix(in srgb,var(--mid) 13%,var(--card));border:1px solid color-mix(in srgb,var(--mid) 30%,transparent)}
 .srcb::before{content:"!";position:absolute;left:9px;top:8px;width:15px;height:15px;border-radius:50%;background:var(--mid);color:#fff;font:900 10px/15px Inter,sans-serif;text-align:center}
@@ -819,8 +825,10 @@ let P=Object.assign({},DEF);
 /* window.name garde le profil quand le stockage est bloqué (aperçu protégé), y compris au rechargement pour changer de langue */
 const WN=()=>{try{return JSON.parse(window.name)||{}}catch(e){return {}}};
 try{const j=JSON.parse(localStorage.getItem('scp_profile')||'null');if(j)P=Object.assign(P,j)}catch(e){const w=WN();if(w.sc_p)P=Object.assign(P,w.sc_p)}
+/* 8 déc. 2026 : on ne limite plus le verdict aux favoris par défaut (réglage posé par l'ancien accueil). */
+if(!P.m8){P.scope='all';P.m8=1}
 const save=()=>{try{localStorage.setItem('scp_profile',JSON.stringify(P))}catch(e){try{window.name=JSON.stringify(Object.assign(WN(),{sc_p:P}))}catch(x){}}};
-const S={tab:'verdict',day:NOW.day,hr:NOW.hr,pin:null,sheet:null,ob:P.onb?null:0,obd:null,kite:false,wing:false};
+const S={tab:'verdict',day:NOW.day,hr:NOW.hr,pin:null,sheet:null,ob:null,obd:null,kite:false,wing:false};
 const H=h=>P.hu==='ft'?`${fmt(h*3.281,h*3.281<10?1:0)} ft`:`${fmt(h)} m`;
 const W=w=>w==null?'–':P.wu==='kmh'?`${Math.round(w*1.852)} km/h`:`${Math.round(w)} nœuds`;
 const Wn=w=>w==null?'–':P.wu==='kmh'?Math.round(w*1.852):Math.round(w);
@@ -833,7 +841,8 @@ function stype(s){return s.type&&TYPES[s.type]?TYPES[s.type]:null}
 const typeTxt=s=>{const y=stype(s);return y?y[0]:'type non confirmé'};
 const okLevel=s=>s.min<=P.L;
 function scope(){let list=P.scope==='favs'&&P.favs.length?P.favs.map(id=>byId[id]).filter(Boolean):SP.slice();if(P.L===0)list=list.filter(okLevel);return list.length?list:SP.filter(okLevel)}
-function rank(day,hr){return scope().map(s=>({s,v:SC(s.id,day,hr,P.L)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v||(P.favs.includes(b.s.id)-P.favs.includes(a.s.id)))}
+/* Classement : spots adaptés au niveau d'abord, puis les autres (demande du 8 déc. 2026 : ne pas cacher un spot où l'on va). */
+function rank(day,hr){const base=P.scope==='favs'&&P.favs.length?P.favs.map(id=>byId[id]).filter(Boolean):SP.slice();return base.map(s=>({s,v:SC(s.id,day,hr,P.L),ok:okLevel(s)})).filter(x=>x.v!=null).sort((a,b)=>(b.ok-a.ok)||b.v-a.v||(P.favs.includes(b.s.id)-P.favs.includes(a.s.id)))}
 const bestAt=(day,hr)=>rank(day,hr)[0]||null;
 function bestWeek(all){let b=null;const pool=all?SP.filter(s=>P.L===2||okLevel(s)):null;for(let d=0;d<DATES.length;d++)for(let h=0;h<NH;h++){if(isPast(d,h))continue;const x=all?pool.map(s=>({s,v:SC(s.id,d,h,P.L)})).filter(y=>y.v!=null).sort((a,c)=>c.v-a.v)[0]:bestAt(d,h);if(x&&(!b||x.v>b.v+0.05))b={...x,d,h}}return b}
 function windows(){const out=[];for(const s of scope()){for(let d=0;d<DATES.length;d++){let cur=null;for(let h=0;h<NH;h++){const v=isPast(d,h)?null:SC(s.id,d,h,P.L);if(v!=null&&v>=6.5){if(cur){cur.e=h;cur.sum+=v;cur.max=Math.max(cur.max,v)}else cur={s,d,a:h,e:h,sum:v,max:v}}else if(cur){out.push(cur);cur=null}}if(cur)out.push(cur)}}
@@ -1030,7 +1039,7 @@ function verdictView(){
   let h=(D.src!=='live'?`<div class="srcb">${srcWhy()} ${D.src==='cache'?'Tu vois les dernières prévisions reçues, du ':'Tu vois des prévisions figées, livrées avec l’app, du '}${esc(D.generated)}.</div>`:'');
   h+=farNote();
   h+=spotStrip(s.id);
-  h+=`<div class="lead"><div><h2>${c.pinned?'Ton spot':'Le meilleur pour toi'}</h2><small>${c.pinned?'Choisi par toi':P.scope==='favs'?'Parmi tes favoris':L===0?'Parmi les spots sûrs de '+RW('ile'):RW('sur')} · ${c.pinned?'<button class="link" data-unpin="1">↺ Le meilleur</button>':`<button class="link" data-scope="1">${P.scope==='favs'?RW('toute'):'Mes favoris'}</button>`}</small></div><div class="lr">${spotNav()}</div></div>`;
+  h+=`<div class="lead"><div><h2>${c.pinned?'Ton spot':'Le meilleur pour toi'}</h2><small>${c.pinned?'Choisi par toi':P.scope==='favs'?'Parmi tes favoris':L===0?'Parmi les spots sûrs de '+RW('ile'):RW('sur')} · ${c.pinned?'<button class="link" data-unpin="1">↺ Le meilleur</button>':`<button class="link" data-scope="1">${P.scope==='favs'?RW('toute'):'Mes favoris'}</button>${P.scope==='favs'?' · <button class="link" data-favedit="1">Modifier</button>':''}`}</small></div><div class="lr">${spotNav()}</div></div>`;
   h+=`<div class="verd ${cls(v)}" id="verd">${wv}<div class="vt"><div class="vl"><div class="w">${WORD(v)}</div><div class="sp">${esc(s.name)}<small>${esc(s.zone)}</small></div></div><div class="ring" aria-label="${fmt(v)}/10"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="rb" cx="38" cy="38" r="32"/><circle class="rf" cx="38" cy="38" r="32" stroke-dasharray="${(Math.max(0.15,v)/10*201.06).toFixed(1)} 201.06"/></svg><b>${fmt(v)}<small>/10</small></b></div></div><div class="tx">${esc(When(S.day,S.hr))}. ${esc(sentence(r,v,s))}</div><div class="sw"><span>‹ avant</span><span>glisse pour changer d’heure</span><span>après ›</span></div></div><p class="disc">La note est une indication, pas une garantie de sécurité.</p>`;h+=relLine(r);h+=obsRow(s,r);
   if(bw&&!(bw.d===S.day&&bw.h===S.hr&&bw.s.id===s.id)&&bw.v>v+0.3)h+=`<button class="best" data-jump="${bw.d},${bw.h},${bw.s.id}"><span class="pill" style="background:${col(bw.v)}">${fmt(bw.v)}</span><span>Meilleur créneau de la semaine${bwAll?' (hors favoris)':''} : <b>${esc(When(bw.d,bw.h))}, ${esc(bw.s.name)}</b></span></button>`;
   h+=`<button class="freeb" data-free="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>J’ai 2 h, où je vais ?</button>`;
@@ -1296,12 +1305,13 @@ function boardMap(){const MC=REGION.map||{lat0:16.17,lonW:-61.82,lonE:-60.98,lat
   if(MC.obs){OBS.push({b:[0,Hh-48,40,48]});MC.obs.forEach(([lo,la,w,h])=>OBS.push({b:[X(lo)-w/2,Y(la)-11,w,h]}))}else OBS.push({b:[0,Hh-48,40,48]},{b:[X(-61.66)-45,Y(16.12)-11,90,14]},{b:[X(-61.40)-50,Y(16.37)-11,100,14]});
   if(!MAPLAND){try{const cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const c2=cv.getContext('2d');c2.fill(new Path2D(d));const im=c2.getImageData(0,0,W,Hh).data;MAPLAND=new Uint8Array(W*Hh);for(let i=0;i<W*Hh;i++)MAPLAND[i]=im[i*4+3]>60?1:0}catch(e){MAPLAND=null}}
   g+=mapArrows(cr,W,Hh,OBS,LP)+zg+'</svg>';
-  let h=`<div class="bmsvg">${g}</div><div class="bminfo">${mapLegend(cr,cz)}<p class="bhint">Touche un endroit pour voir ses pics. Chiffre = meilleure note à l’heure choisie. Sous chaque nom : taille au bord, énergie, vent (off = de terre, on = de mer) au meilleur pic.</p></div>`;
+  let h=`<div class="bmsvg">${g}</div>`+zoneRow(cz);
   const zb=zoneBest(cz);
   if(zb){const r=zb.r,v=zb.v;const sp=r.sp;const nxR=R(zb.s.id,S.day,Math.min(NH-1,S.hr+1));const nx=nxR&&r.lvl!=null&&nxR.lvl!=null&&S.hr<NH-1?(nxR.lvl>r.lvl?'monte':'descend'):'';
-    h+=`<div class="zinfo"><div class="zih"><b>${esc(cz)}</b> · meilleur pic : ${esc(zb.s.name)} <i style="background:${col(v)}">${WORD(v)} ${fmt(v)}</i></div><div class="zig">`+
-      [['Au bord',`${fmt(r.hb)} m`,`large ${fmt(r.hs)} m`],['Période',`${fmt(sp,0)} s`,sp>=10?'houle de fond':sp>=7.5?'correcte':'courte'],['Énergie',kj(r.eo),engOf(r.eo).toLowerCase()],['Vent',`${fmt(r.ws,0)} kn`,`${RELF[r.relk]}, raf. ${fmt(r.gu,0)}`],['Marée',r.lvl==null?'–':`${r.lvl>=0?'+':''}${fmt(r.lvl,2)} m`,nx],['Eau',`${fmt(r.sst,0)} °C`,`UV ${fmt(r.uv,0)}`]].map(([k,a,b])=>`<div><span>${k}</span><b>${a}</b><small>${esc(b)}</small></div>`).join('')+`</div></div>`}
-  return h+zoneRow(cz)}
+    h+=`<details class="zdet" data-f="zinfo"${OPENF.has('zinfo')?' open':''}><summary>Infos de ${esc(SHORT[cz]||cz)}<span>houle, vent, marée, eau</span></summary><div class="zinfo"><div class="zih"><b>${esc(cz)}</b> · meilleur pic : ${esc(zb.s.name)} <i style="background:${col(v)}">${WORD(v)} ${fmt(v)}</i></div><div class="zig">`+
+      [['Au bord',`${fmt(r.hb)} m`,`large ${fmt(r.hs)} m`],['Période',`${fmt(sp,0)} s`,sp>=10?'houle de fond':sp>=7.5?'correcte':'courte'],['Énergie',kj(r.eo),engOf(r.eo).toLowerCase()],['Vent',`${fmt(r.ws,0)} kn`,`${RELF[r.relk]}, raf. ${fmt(r.gu,0)}`],['Marée',r.lvl==null?'–':`${r.lvl>=0?'+':''}${fmt(r.lvl,2)} m`,nx],['Eau',`${fmt(r.sst,0)} °C`,`UV ${fmt(r.uv,0)}`]].map(([k,a,b])=>`<div><span>${k}</span><b>${a}</b><small>${esc(b)}</small></div>`).join('')+`</div></div></details>`}
+  h+=`<div class="bminfo">${mapLegend(cr,cz)}<p class="bhint">Touche un endroit pour voir ses pics. Chiffre = meilleure note à l’heure choisie. Sous chaque nom : taille au bord, énergie, vent (off = de terre, on = de mer) au meilleur pic.</p></div>`;
+  return h}
 function mapView(){
   const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const q=norm(BQ).trim();const list=BVIEW==='list'||!!q;
   let h=`<div class="board"><div class="btop"><div><h2>Choisis ton spot</h2>${REGS().length>1?`<div class="breg">${regionSeg()}</div>`:''}<small>${esc(When(S.day,S.hr))} · note pour ${LV[P.L].toLowerCase()}</small></div>${S.back?'<button class="xbtn dk" data-x="1" aria-label="Fermer" title="Fermer">×</button>':''}</div>
@@ -1324,12 +1334,16 @@ function weekView(){
   h+=`</div></div><p class="hint">${L===0?'✓ bon pour toi · ~ ça se tente · ✕ non. ':''}Touche une case pour ouvrir le verdict de ce spot à cette heure.</p></div></details>`;
   return h}
 /* moi */
+/* Favoris : on les ajoute et on les retire ici (étoile pleine = favori). */
+function favBox(){const fr=id=>{const s=byId[id];return s?`<button class="favr" data-fav="${id}" aria-pressed="true"><span><b>${esc(s.name)}</b><small>${esc(s.zone)}</small></span><i>★</i></button>`:''};
+  const others=SPORD().filter(s=>!P.favs.includes(s.id));
+  return `<div class="box" id="favbox"><h3>Tes favoris</h3><p class="small">Touche l’étoile pour ajouter ou retirer un spot.</p><div class="favg">${P.favs.length?P.favs.map(fr).join(''):'<p class="small">Aucun favori pour l’instant.</p>'}</div><p class="sec" style="margin:10px 0 5px">Ajouter</p><div class="favg">${others.map(s=>`<button class="favr" data-fav="${s.id}" aria-pressed="false"><span><b>${esc(s.name)}</b><small>${esc(s.zone)}</small></span><i>☆</i></button>`).join('')}</div></div>`}
 function meView(){
   const L=P.L;const nxt=(()=>{for(let d=0;d<DATES.length;d++)for(let h=0;h<NH;h++){if(isPast(d,h))continue;for(const id of P.favs){const v=SC(id,d,h,L);if(v!=null&&v>=P.thr)return {d,h,s:byId[id],v}}}return null})();
   let h=`<div class="lead"><div><h2>Moi</h2><small>Ton profil règle tout le reste</small></div></div>`;
   h+=`<div class="box"><h3>Ton niveau</h3><div class="opt" data-set="L">${LV.map((x,i)=>`<button data-v="${i}" aria-pressed="${L===i}">${x}</button>`).join('')}</div><p class="small" style="margin-top:8px">${['Explications ouvertes, spots sûrs seulement, seuils prudents.','Chiffres principaux visibles, tous les spots sauf les spots de gros.','Données complètes ouvertes, tous les spots, tableau détaillé.'][L]}</p></div>`;
   h+=`<div class="box"><h3>Ta planche et ton poids</h3><div class="opt" data-set="board">${[['mousse','Mousse'],['long','Longboard'],['fish','Fish / hybride'],['short','Shortboard']].map(([k,x])=>`<button data-v="${k}" aria-pressed="${P.board===k}">${x}</button>`).join('')}</div><div class="frow" style="margin-top:8px"><span>Poids</span><b>${P.weight} kg</b></div><input type="range" id="weight" min="35" max="120" value="${P.weight}" aria-label="Poids"><p class="small">Sert au conseil de planche, et au calcul de l’aile dans l’onglet Kite.</p></div>`;
-  h+=`<div class="box"><h3>Tes favoris</h3>${P.favs.length?P.favs.map(id=>{const s=byId[id];return s?`<div class="frow"><span>${esc(s.name)} <span class="small">· ${esc(s.zone)}</span></span><button class="star" data-fav="${id}" aria-pressed="true" aria-label="Retirer">★</button></div>`:''}).join(''):'<p class="small">Aucun favori. Ajoute-en depuis la carte avec l’étoile.</p>'}</div>`;
+  h+=favBox();
   h+=`<div class="box"><h3>Alertes</h3><div class="frow"><span>Préviens-moi quand c’est bon pour moi</span><div class="seg" data-set="alert"><button data-v="1" aria-pressed="${P.alert}">Oui</button><button data-v="0" aria-pressed="${!P.alert}">Non</button></div></div>${P.alert?`<div class="frow"><span>Note minimale</span><b>${fmt(P.thr)}</b></div><input type="range" id="thr" min="5" max="9" step="0.5" value="${P.thr}" aria-label="Note minimale"><div class="notif"><i></i><div><b>Surf Check</b><br>${nxt?`${esc(When(nxt.d,nxt.h))} : ${esc(nxt.s.name)} à ${fmt(nxt.v)}. ${nxt.v>=8?'Ça envoie.':'Bonne session en vue.'}`:'Rien à ce niveau cette semaine sur tes favoris : pas de notification.'}</div></div><p class="small">Aperçu : les notifications réelles demandent la version installable de l’app.</p>`:''}</div>`;
   h+=`<div class="box"><h3>Unités et langue</h3><div class="frow"><span>Thème</span><div class="seg" data-set="theme"><button data-v="auto" aria-pressed="${(P.theme||'auto')==='auto'}">Auto</button><button data-v="light" aria-pressed="${P.theme==='light'}">Clair</button><button data-v="dark" aria-pressed="${P.theme==='dark'}">Sombre</button></div></div><div class="frow"><span>Vagues</span><div class="seg" data-set="hu"><button data-v="m" aria-pressed="${P.hu==='m'}">mètres</button><button data-v="ft" aria-pressed="${P.hu==='ft'}">pieds</button></div></div><div class="frow"><span>Vent</span><div class="seg" data-set="wu"><button data-v="kn" aria-pressed="${P.wu==='kn'}">nœuds</button><button data-v="kmh" aria-pressed="${P.wu==='kmh'}">km/h</button></div></div><div class="frow"><span>Langue</span><div class="seg"><button data-lang="fr" aria-pressed="${!EN}">Français</button><button data-lang="en" aria-pressed="${EN}">English</button></div></div>${regionRow()}</div>`;
   h+=obsBox();
@@ -1574,7 +1588,7 @@ rib.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){step(-1);e.preventDef
 let sx=null,sy=null;
 $('main').addEventListener('pointerdown',e=>{if(e.target.closest('#verd')){sx=e.clientX;sy=e.clientY}else sx=null});
 $('main').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1)});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.kite=false;S.wing=false;S.back=null;S.tab=b.dataset.tab;S.wing=false;S.zone=null;render()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.kite=false;S.wing=false;S.back=null;S.tab=b.dataset.tab;if(S.tab==='moi'&&!P.onb){S.ob=0;S.obd=null}S.wing=false;S.zone=null;render()}});
 function act(e){const t=e.target;
   const q=sel=>t.closest(sel);let b;
   if((b=q('[data-obs],[data-obsw],[data-obsundo]'))){const c=cur();const r=c&&R(c.s.id,S.day,S.hr);if(!r)return;const k=obsKey(c.s.id,r.t);let a=obsAll();
@@ -1594,11 +1608,12 @@ function act(e){const t=e.target;
   if((b=q('[data-sw]'))){swSpot(+b.dataset.sw);return}
   if((b=q('.stmap[data-tab]'))){if(b.dataset.bv){BVIEW=b.dataset.bv;BZONE=null;BQ='';try{localStorage.setItem('sc_bview',BVIEW)}catch(x){}}S.back=S.tab==='verdict'?'verdict':null;S.tab=b.dataset.tab;S.zone=null;render();return}
   if((b=q('[data-bv]'))){BVIEW=b.dataset.bv;BZONE=null;BQ='';try{localStorage.setItem('sc_bview',BVIEW)}catch(x){}render(true);return}
-  if((b=q('[data-bz]'))){BZONE=b.dataset.bz;render(true);return}
+  if((b=q('[data-bz]'))){BZONE=b.dataset.bz;render(true);requestAnimationFrame(()=>{const z=document.querySelector('.bmap .zrow');if(z){const r=z.getBoundingClientRect(),tb=$('tabs').getBoundingClientRect().top;if(r.bottom>tb-8)scrollBy({top:r.bottom-tb+16,behavior:'smooth'})}});return}
   if((b=q('[data-x]'))){closeTop();return}
   if((b=q('[data-pin]'))){S.pin=b.dataset.pin;S.sheet=null;S.back=null;S.tab='verdict';render();return}
   if((b=q('[data-unpin]'))){S.pin=null;render(true);return}
-  if((b=q('[data-scope]'))){P.scope=P.scope==='favs'?'all':'favs';save();S.pin=null;render(true);return}
+  if((b=q('[data-favedit]'))){S.kite=false;S.wing=false;S.tab='moi';if(!P.onb)P.onb=true;save();render();setTimeout(()=>{const f=$('favbox');if(f)f.scrollIntoView({block:'start'})},30);return}
+  if((b=q('[data-scope]'))){if(P.scope!=='favs'&&!P.favs.length){S.tab='moi';P.onb=true;save();render();setTimeout(()=>{const f=$('favbox');if(f)f.scrollIntoView({block:'start'})},30);return}P.scope=P.scope==='favs'?'all':'favs';save();S.pin=null;render(true);return}
   if((b=q('[data-free]'))){freeOpen();render(true);return}
   if((b=q('[data-fd]'))){FREE.d=+b.dataset.fd;FREE.h=Math.max(0,...Array.from({length:NH},(_,h)=>h).filter(h=>isPast(FREE.d,h)).map(h=>h+1));render(true);return}
   if((b=q('[data-fh]'))){FREE.h=+b.dataset.fh;render(true);return}
@@ -1626,7 +1641,7 @@ function act(e){const t=e.target;
   if((b=q('[data-obv]'))){const st=OBS[S.ob];const v=JSON.parse(b.dataset.obv);if(st.k!=='sport')P[st.k]=v;if(st.k==='L'){S.obd=null;P.board=['mousse','fish','short'][v]}save();render(true);return}
   if((b=q('[data-obfav]'))){const id=b.dataset.obfav;P.favs=P.favs.includes(id)?P.favs.filter(x=>x!==id):[...P.favs,id];save();render(true);return}
   if((b=q('[data-obprev]'))){S.ob=Math.max(0,S.ob-1);render(true);return}
-  if((b=q('[data-obnext]'))){if(S.ob<OBS.length-1)S.ob++;else{S.ob=null;P.onb=true;P.scope=P.L===0?'all':'favs';save();S.tab='verdict'}render();return}
+  if((b=q('[data-obnext]'))){if(S.ob<OBS.length-1)S.ob++;else{S.ob=null;P.onb=true;P.scope='all';save();S.tab='moi'}render();return}
   if((b=q('[data-obskip]'))){S.ob=null;P.onb=true;save();render();return}
 }
 $('main').addEventListener('click',act);
