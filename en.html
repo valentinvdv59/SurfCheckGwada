@@ -583,6 +583,13 @@ details.layer>summary h3{font-size:15px}
 .tabs button{position:relative}
 .tabs button[aria-selected=true]::before{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:0 0 3px 3px;background:var(--sea)}
 .tabs button[aria-selected=true] svg{stroke-width:2.4}
+.condbtn{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;width:100%;margin:8px 0 0;padding:9px 12px;border:0;border-radius:12px;background:var(--ink);color:var(--app);font:inherit;text-align:left;cursor:pointer}.condbtn b{font-size:14.5px}.condbtn span{font-size:12.5px;opacity:.8}.obs.cond{margin-top:8px}
+.relbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:800;min-height:32px;text-decoration:underline dotted}
+.relr{display:flex;gap:8px;margin:8px 0 2px}.relr label{flex:1;display:flex;flex-direction:column;font-size:12px;font-weight:700;color:var(--mut);gap:3px}.relr select,.relm input,#relc{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 8px;width:100%;box-sizing:border-box}
+.relp{margin:6px 0 0}.relh{font-size:13.5px;margin:10px 0 4px}.relh small{font-weight:600;color:var(--mut)}
+.relc{display:flex;flex-wrap:wrap;gap:5px}.relc button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;min-height:30px}.relc button[aria-pressed=true]{background:var(--ink);color:var(--app);border-color:var(--ink)}
+.relm{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-top:6px}.relm input{width:90px}
+#relmsg{color:var(--no);font-weight:700}
 </style>
 
 <div class="app" id="app">
@@ -607,7 +614,8 @@ details.layer>summary h3{font-size:15px}
 <script type="application/json" id="pphotos"></script>
 <script type="application/json" id="snapdata"></script>
 <script>/* Réglages. apiKey : clé Open-Meteo commerciale (à mettre côté relais serveur, jamais en clair ici en production). */
-window.SC_CONFIG={timeout:6000,region:"gwada"};
+/* obsUrl : serveur des relevés des surfeurs (worker/releves.js sur Cloudflare). Vide = relevés gardés dans le téléphone. */
+window.SC_CONFIG={timeout:6000,region:"gwada",obsUrl:"https://surfcheck-releves.valentin-vandevelde.workers.dev"};
 
 /* Surf Check : moteur de notation + chargement météo en direct.
    Le moteur (hour/score) reprend à l'identique celui de Gwada Surf Check.
@@ -904,7 +912,7 @@ function tiles(r,s){const E=ev(r,s),L=P.L,[mn,lo,hi,mx]=rangeOf(L,s),h=r.hb??0,p
   const top=Math.max(mx*1.15,h*1.05,0.1),X=v=>clamp(v/top*100,0,100);
   const gauge=`<span class="bg" aria-hidden="true"><i style="left:${X(lo)}%;width:${X(hi)-X(lo)}%"></i><em style="left:${X(h)}%"></em></span>`;
   const sz=h<mn?'Too small':h<lo?'A bit small':h<=hi?'Ideal size':h<mx?'A bit big':'Too big';
-  const pw=p<6?'Weak':p<7?'Borderline':p>=10?'Powerful':'Decent';
+  const pw=p<6?'Weak':p<7?'Borderline':p>=10?'Powerful':'Fair';
   const ps=p>=10?'Groundswell':p>=7.5?'Medium swell':'Short wind swell';
   const aw={go:'Well angled',mid:'At an angle',no:'Badly angled',neutral:''}[E.ang];
   const ww=(r.ws??0)<5?'No wind':L===0?({off:'Offshore wind',coff:'Offshore wind',side:'Cross-shore wind',con:'Onshore wind',on:'Onshore wind'}[r.rel]||''):(REL[r.rel]||'');
@@ -1022,18 +1030,63 @@ function glossify(root){if(P.L!==0||!root)return;const seen=new Set();const tw=d
     const a=n.splitText(m.index);a.splitText(m[1].length);const sp=document.createElement('span');sp.className='gl';sp.dataset.gl=g.k;sp.setAttribute('role','button');sp.tabIndex=0;sp.textContent=a.nodeValue;a.replaceWith(sp)}}
 function glPop(){const g=GL.find(x=>x.k===S.gl);if(!g)return '';return `<div class="glp" data-glclose="1"><div role="dialog" aria-label="${esc(g.t)}"><i class="grab"></i><div class="xrow"><b>${esc(g.t)}</b><button class="xbtn" data-x="1" aria-label="Close" title="Close">×</button></div><p>${esc(g.d)}</p><div class="glb"><button class="link" data-lex="1">Full glossary</button><button class="btn" data-glclose="1">Got it</button></div></div></div>`}
 function lexBox(){return `<div class="box lex" id="lex"><h3>Glossary</h3><p class="small">Surf words, explained simply.${P.L===0?' In the app they have a dotted underline: tap them to see what they mean.':''}</p>${GL.map(g=>`<details><summary>${esc(g.t)}</summary><p>${esc(g.d)}</p></details>`).join('')}</div>`}
-/* Retours des surfeurs (« C'était comment ? ») : gardés dans le téléphone (sc_obs), à copier depuis Moi. Pas encore envoyés à un serveur (relais non déployé). */
-const OBK='sc_obs';
-function obsAll(){try{return JSON.parse(localStorage.getItem(OBK)||'[]')}catch(e){try{return WN().sc_obs||[]}catch(x){return []}}}
-function obsSave(a){try{localStorage.setItem(OBK,JSON.stringify(a))}catch(e){try{window.name=JSON.stringify(Object.assign(WN(),{sc_obs:a}))}catch(x){}}}
+/* Retours des surfeurs (« C'était comment ? ») : gardés dans le téléphone (sc_obs) ET envoyés au serveur des relevés (SC_CONFIG.obsUrl, worker/releves.js).
+   Relevé complet (8 déc. 2026, bêta) : feuille « Relevé sur place » (S.sheet='__rel'). Envois en file d'attente (sc_obsq) : sans réseau, ils partent plus tard. */
+const OBK='sc_obs',OBQ='sc_obsq';
+const obGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){const w=WN();return w[k]??d}};
+const obSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){try{window.name=JSON.stringify(Object.assign(WN(),{[k]:v}))}catch(x){}}};
+function obsAll(){return obGet(OBK,[])}
+function obsSave(a){obSet(OBK,a)}
+const OBSURL=(window.SC_CONFIG||{}).obsUrl||'';
+function devId(){let d=obGet('sc_dev',null);if(!d||!/^[a-z0-9]{8,40}$/.test(d)){d=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>x.toString(16).padStart(2,'0')).join('');obSet('sc_dev',d)}return d}
 const obsKey=(id,t)=>REGION.id+'|'+id+'|'+t;
 function obsFind(id,t){return obsAll().find(o=>o.k===obsKey(id,t))}
+/* Prévision de l'app jointe au relevé, pour comparer ensuite prévu / observé. */
+function prevOf(r){return {hb:r.hb,hs:r.hs,sp:r.sp,sd:r.sd,sw:r.sw,h2:r.h2,p2:r.p2,d2:r.d2,ws:r.ws,wd:r.wd,gu:r.gu,rel:r.rel,ek:r.ek,lvl:r.lvl,tf:r.tf,rise:r.rise,score:[r.s0,r.s3,r.s1,r.s2],fb:r.fb??null,src:D.src,gen:D.generated||null,at:D.at||null}}
+function obsQueue(item){const q=obGet(OBQ,[]).filter(x=>!(x.region===item.region&&x.spot===item.spot&&x.t===item.t));q.push(item);obSet(OBQ,q.slice(-200));obsFlush()}
+let OBSBUSY=false;
+async function obsFlush(){if(!OBSURL||OBSBUSY||navigator.onLine===false)return;OBSBUSY=true;let q=obGet(OBQ,[]),sent=0;
+  try{for(const it of q.slice()){let ok=false;try{const r=await fetch(OBSURL.replace(/\/$/,'')+'/r',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(it)});ok=r.ok||r.status===400||r.status===413}catch(e){break}
+    if(ok){sent++;q=obGet(OBQ,[]).filter(x=>!(x.region===it.region&&x.spot===it.spot&&x.t===it.t&&x.at===it.at));obSet(OBQ,q);const a=obsAll(),o=a.find(o=>o.k===obsKey(it.spot,it.t));if(o&&!it.del){o.sent=1;obsSave(a)}}else break}}
+  finally{OBSBUSY=false;if(sent&&!S.sheet&&S.ob==null&&!(document.activeElement&&document.activeElement.closest('input,textarea,select')))render(true);else{const m=$('relq');if(m)m.textContent=obsPending()}}}
+const obsPending=()=>{const n=obGet(OBQ,[]).length;return n?n+(n>1?' reports waiting to be sent (they will go as soon as there is signal).':' report waiting to be sent (it will go as soon as there is signal).'):''};
+function obsSend(o,del){const it={region:REGION.id,spot:o.spot,t:o.t,dev:devId(),at:Date.now()};if(del)it.del=1;else{it.kind=o.full?'full':'q';it.data=Object.assign({lvl:o.lvl,sport:'surf'},o.full||{z:o.z,w:o.w});it.prev=o.prev||{};it.app=(EN?'en':'fr')+'|'+(D.src||'')}obsQueue(it)}
+window.addEventListener('online',()=>obsFlush());
 const OBSZ={'-1':'smaller','0':'same','1':'bigger'},OBSW={'0':'wind OK','1':'wind bad'};
-function obsRow(s,r){if(!r||S.day!==0||S.hr>NOW.hr)return '';const o=obsFind(s.id,r.t);
-  if(!o)return '<div class="obs"><b>How was it?</b><span class="obsb"><button data-obs="-1">Smaller</button><button data-obs="0">Same</button><button data-obs="1">Bigger</button></span></div>';
-  if(o.w==null)return '<div class="obs"><b>And the wind?</b><span class="obsb"><button data-obsw="0">OK</button><button data-obsw="1">Bad</button></span></div>';
-  return '<div class="obs done"><span>Thanks, saved: '+OBSZ[o.z]+', '+OBSW[o.w]+'.</span><button class="link" data-obsundo="1">Undo</button></div>'}
-function obsBox(){const a=obsAll();return '<div class="box"><h3>My reports</h3><p class="small">'+(a.length?a.length+' “How was it?” report(s). They stay on your phone: copy and send them to help us correct the forecasts.':'After a session, answer “How was it?” under the verdict. Your reports stay on your phone.')+'</p>'+(a.length?'<button class="btn ghost" data-obscopy="1">Copy my reports</button><p class="small" id="obsmsg"></p>':'')+'</div>'}
+function obsRow(s,r){if(!r||stale||S.day!==0)return '';const hr=Math.min(S.hr,NOW.hr),t=tkey(0,hr),of=obsFind(s.id,t);
+  /* Bouton « Conditions réelles » (demande de Valentin, 9 déc. 2026) : toujours visible sur le verdict du jour, ouvre le relevé complet à l'heure actuelle. */
+  const cond=of&&of.full?'<div class="obs done cond"><span>Real conditions '+(of.sent?'sent':'saved')+' for '+esc(s.name)+', '+esc(HH(H0+hr))+'. Thanks!</span><button class="link" data-rel="1">Edit</button></div>':'<button class="condbtn" data-rel="1"><b>Real conditions</b><span>At the spot? Tell us what you see</span></button>';
+  if(S.hr>NOW.hr)return cond;const o=obsFind(s.id,r.t);let q='';
+  if(o&&o.full)q='';
+  else if(!o)q='<div class="obs"><b>How was it?</b><span class="obsb"><button data-obs="-1">Smaller</button><button data-obs="0">Same</button><button data-obs="1">Bigger</button></span></div>';
+  else if(o.w==null)q='<div class="obs"><b>And the wind?</b><span class="obsb"><button data-obsw="0">OK</button><button data-obsw="1">Bad</button></span></div>';
+  else q='<div class="obs done"><span>Thanks, saved: '+OBSZ[o.z]+', '+OBSW[o.w]+'.</span><button class="link" data-obsundo="1">Undo</button></div>';
+  return cond+q}
+/* Choix du relevé. Taille : repères du corps de l'app (fonction taille), valeur en mètres = milieu de la tranche, repère et pas mesure. */
+const RVZ=[['plat','Flat',0],['chev','Ankles',0.15],['gen','Knees',0.45],['tai','Waist',0.75],['poi','Chest',1.1],['tet','Head',1.55],['plus','Overhead',2.2],['x2','Double overhead',3]];
+const RVF=[
+ ['q','Quality',[['1','Poor'],['2','Meh'],['3','Fair'],['4','Good'],['5','Excellent']]],
+ ['ry','Sets',[['reg','Regular'],['esp','Spaced out'],['rare','Rare']]],
+ ['wf','Wind felt',[['0','None'],['1','Light'],['2','Medium'],['3','Strong']]],
+ ['wdir','It comes',[['off','From land'],['side','Cross-shore'],['on','From sea'],['nsp','Not sure']]],
+ ['sf','Water surface',[['lisse','Glassy'],['ridee','Rippled'],['hachee','Choppy']]],
+ ['cr','Crowd',[['0','Nobody'],['1','1 to 5'],['2','6 to 15'],['3','More than 15']]],
+ ['cu','Current',[['0','None'],['1','A little'],['2','Strong']]]];
+const RV0={spot:null,hr:null,z:null,m:'',c:''};let RVS=Object.assign({},RV0);
+function relOpen(s,hr){const o=obsFind(s.id,tkey(0,hr));RVS=Object.assign({},RV0,{spot:s.id,hr},o&&o.full?o.full:{});RVS.spot=s.id;RVS.hr=hr;S.sheet='__rel'}
+function relView(){const s=byId[RVS.spot]||SP[0],hmax=NOW.hr;const hrs=[];for(let h=0;h<=hmax;h++)hrs.push(h);
+  const chips=(k,opts)=>`<div class="relc" data-relk="${k}">${opts.map(([v,t])=>`<button data-relv="${v}" aria-pressed="${RVS[k]===v}">${esc(t)}</button>`).join('')}</div>`;
+  const r=R(s.id,0,RVS.hr);
+  return `<div class="sheet" data-close="1"><div role="dialog" aria-label="Real conditions"><div class="shead"><i class="grab"></i><div class="xrow"><h2>Real conditions</h2><button class="xbtn" data-x="1" aria-label="Close" title="Close">×</button></div></div>
+  <p class="small">What you see at the spot. We compare it with the forecast to correct it, spot by spot.</p>
+  <div class="relr"><label>Spot <select id="relspot">${SP.map(x=>`<option value="${x.id}"${x.id===s.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>Hour <select id="relhr">${hrs.map(h=>`<option value="${h}"${h===RVS.hr?' selected':''}>${esc(HH(H0+h))}</option>`).join('')}</select></label></div>
+  ${r?`<p class="small relp">App forecast: waves ${esc(taille(r.hb))} (${H(r.hb)} at shore), wind ${W(r.ws)} ${esc(REL[r.rel]||'')}.</p>`:''}
+  <h3 class="relh">Wave size at shore <small>(on a standing surfer)</small></h3>${chips('z',RVZ)}
+  <label class="relm">or in metres <input id="relm" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="${esc(RVS.m)}" placeholder="e.g. 1.2"></label>
+  ${RVF.map(([k,t,o])=>`<h3 class="relh">${esc(t)}</h3>${chips(k,o)}`).join('')}
+  <h3 class="relh">A note <small>(optional)</small></h3><textarea id="relc" maxlength="280" rows="2" placeholder="e.g. closes out at high tide, left is better">${esc(RVS.c)}</textarea>
+  <p class="small" id="relmsg"></p><button class="btn" data-relsend="1">Send report</button><p class="small" id="relq">${obsPending()}</p></div></div>`}
+function obsBox(){const a=obsAll(),n=a.filter(o=>o.full).length,ns=a.filter(o=>o.sent).length;return '<div class="box"><h3>My reports</h3><p class="small">'+(a.length?a.length+' report(s), including '+n+' full report(s). '+ns+' sent to the Surf Check server to correct the forecasts.':'At the spot, tap “Real conditions” under today’s verdict.')+'</p><p class="small" id="relq">'+obsPending()+'</p>'+(a.length?'<button class="btn ghost" data-obscopy="1">Copy my reports</button><p class="small" id="obsmsg"></p>':'')+'</div>'}
 /* Accord entre modèles météo (r.fb, calculé par engine.js) : rien n'est affiché quand ils sont d'accord ou que l'info manque. */
 function relLine(r){if(!r||!r.fb)return '';const t=r.fb===3?'To be confirmed: weather models disagree on swell and wind at this time. Check a webcam.':r.fb===1?'To be confirmed: weather models disagree on swell size at this time. Check a webcam.':'To be confirmed: weather models disagree on wind strength at this time. Check a webcam.';return '<p class="relw">'+t+'</p>'}
 /* Jours lointains (10 jours depuis le 8 déc. 2026). Fiabilité : NOAA SciJinks, « How Reliable Are Weather Forecasts? » (scijinks.gov/forecast-reliability) :
@@ -1519,7 +1572,7 @@ function freeView(){const d=FREE.d,a=FREE.h,e=Math.min(NH,a+FREE.n);const hrs=[]
   ${rows.length>6?`<button class="link" data-fall="1">${FREE.all?'Show less':'Show '+(rows.length-6)+' more'}</button>`:''}
   ${hid?`<p class="hint">Hidden as too hard for your level: ${hid}. Change your level at the top of the screen.</p>`:''}
   </div></div>`}
-function sheetView(){if(S.sheet==='__free')return freeView();const s=byId[S.sheet];if(!s)return '';const v=SC(s.id,S.day,S.hr,P.L);
+function sheetView(){if(S.sheet==='__free')return freeView();if(S.sheet==='__rel')return relView();const s=byId[S.sheet];if(!s)return '';const v=SC(s.id,S.day,S.hr,P.L);
   const q=x=>x&&x!=='?'?esc(x):'<span class="small">Unknown: no source gives it</span>';
   const ty=stype(s);
   const rows=[['Type',ty?esc(ty[0])+(s.tsrc?` <a href="${esc(s.tsrc)}" target="_blank" rel="noopener">source</a>`:''):'<span class="small">Type not confirmed: no reliable source</span>'],['Bottom',q(s.bottom)],['Wave',q(s.wave)],['Working swell',q(s.swell)],['Tide',q(s.tide)],['Best wind',q(s.wind)],
@@ -1599,11 +1652,20 @@ $('main').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.kite=false;S.wing=false;S.back=null;S.tab=b.dataset.tab;if(S.tab==='moi'&&!P.onb){S.ob=0;S.obd=null}S.wing=false;S.zone=null;render()}});
 function act(e){const t=e.target;
   const q=sel=>t.closest(sel);let b;
-  if((b=q('[data-obs],[data-obsw],[data-obsundo]'))){const c=cur();const r=c&&R(c.s.id,S.day,S.hr);if(!r)return;const k=obsKey(c.s.id,r.t);let a=obsAll();
-    if(b.dataset.obsundo){a=a.filter(o=>o.k!==k)}
-    else if(b.dataset.obs!=null){a=a.filter(o=>o.k!==k);a.push({k,region:REGION.id,spot:c.s.id,name:c.s.name,t:r.t,z:+b.dataset.obs,w:null,hb:r.hb,hs:r.hs,sp:r.sp,sd:r.sd,ws:r.ws,wd:r.wd,score:[r.s0,r.s3,r.s1,r.s2],fb:r.fb??null,lvl:P.L,at:new Date().toISOString()})}
-    else{const o=a.find(o=>o.k===k);if(o)o.w=+b.dataset.obsw}
-    obsSave(a);render(true);return}
+  if((b=q('[data-obs],[data-obsw],[data-obsundo]'))){const c=cur();const r=c&&R(c.s.id,S.day,S.hr);if(!r)return;const k=obsKey(c.s.id,r.t);let a=obsAll();let o=null,del=false;
+    if(b.dataset.obsundo){o=a.find(x=>x.k===k);a=a.filter(x=>x.k!==k);del=true}
+    else if(b.dataset.obs!=null){a=a.filter(x=>x.k!==k);o={k,region:REGION.id,spot:c.s.id,name:c.s.name,t:r.t,z:+b.dataset.obs,w:null,hb:r.hb,hs:r.hs,sp:r.sp,sd:r.sd,ws:r.ws,wd:r.wd,score:[r.s0,r.s3,r.s1,r.s2],fb:r.fb??null,lvl:P.L,prev:prevOf(r),at:new Date().toISOString()};a.push(o)}
+    else{o=a.find(x=>x.k===k);if(o){o.w=+b.dataset.obsw;o.sent=0}}
+    obsSave(a);if(o)obsSend(o,del);render(true);return}
+  if((b=q('[data-rel]'))){const c=cur();if(!c)return;relOpen(c.s,Math.min(S.hr,NOW.hr));render(true);return}
+  if((b=q('[data-relv]'))){const g=b.closest('[data-relk]'),k=g.dataset.relk,v=b.dataset.relv;RVS[k]=RVS[k]===v?null:v;if(k==='z'&&RVS.z){RVS.m='';const m=$('relm');if(m)m.value=''}
+    [...g.children].forEach(x=>x.setAttribute('aria-pressed',RVS[k]===x.dataset.relv));const mm=$('relmsg');if(mm)mm.textContent='';return}
+  if((b=q('[data-relsend]'))){const m=$('relm'),cm=$('relc');RVS.m=m?m.value.trim().replace(',','.'):'';RVS.c=cm?cm.value.trim().slice(0,280):'';const mv=RVS.m===''?null:+RVS.m;
+    if(!RVS.z&&(mv==null||!(mv>=0&&mv<=10))){const mm=$('relmsg');if(mm)mm.textContent='Pick at least the wave size.';return}
+    const s=byId[RVS.spot],t=tkey(0,RVS.hr),r=R(s.id,0,RVS.hr);if(!r)return;const k=obsKey(s.id,t);
+    const full={z:RVS.z,zm:RVS.z?RVZ.find(x=>x[0]===RVS.z)[2]:mv,m:mv};RVF.forEach(([f])=>{if(RVS[f]!=null)full[f]=RVS[f]});if(RVS.c)full.c=RVS.c;
+    let a=obsAll().filter(x=>x.k!==k);const o={k,region:REGION.id,spot:s.id,name:s.name,t,full,lvl:P.L,prev:prevOf(r),at:new Date().toISOString()};a.push(o);obsSave(a);obsSend(o);
+    S.sheet=null;render(true);return}
   if((b=q('[data-obscopy]'))){const txt=JSON.stringify(obsAll());const m=$('obsmsg');const ok=()=>{if(m)m.textContent='Copied. Paste it into a message.'};
     try{navigator.clipboard.writeText(txt).then(ok,()=>{if(m){m.textContent='';const ta=document.createElement('textarea');ta.value=txt;ta.rows=4;ta.style.width='100%';m.appendChild(ta);ta.select()}})}catch(x){if(m)m.textContent=txt}return}
   if((b=q('.gl'))){S.gl=b.dataset.gl;if(!P.glSeen){P.glSeen=true;save()}render(true);return}
@@ -1659,7 +1721,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if
   location.href=(document.querySelector('link[rel=alternate][hreflang='+l+']')||{}).href||location.href});$('layer').addEventListener('click',act);
 document.addEventListener('input',e=>{if(e.target.id==='bq'){BQ=e.target.value;const pos=e.target.selectionStart;render(true);const i=$('bq');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}return}if(e.target.id==='weight'||e.target.id==='obweight'){P.weight=+e.target.value;save();const o=$('obw');if(o)o.textContent=P.weight+' kg';if(e.target.id==='weight'){const b=e.target.previousElementSibling?.querySelector('b');if(b)b.textContent=P.weight+' kg'}}
   if(e.target.id==='thr'){P.thr=+e.target.value;save()}});
-document.addEventListener('change',e=>{if(e.target.id==='thr')render(true)});
+document.addEventListener('change',e=>{if(e.target.id==='thr')render(true);if(e.target.id==='relspot'||e.target.id==='relhr'){const m=$('relm'),c=$('relc');if(m)RVS.m=m.value;if(c)RVS.c=c.value;if(e.target.id==='relspot')RVS.spot=e.target.value;else RVS.hr=+e.target.value;render(true)}});
+setTimeout(obsFlush,2500);
 document.addEventListener('keydown',e=>{if(e.target.id==='addIn'&&e.key==='Enter'){e.preventDefault();addSource(CMP.s);return}if(e.target.closest('input'))return;if(S.ob!=null||S.sheet)return;if(e.key==='ArrowLeft'&&e.target!==rib)step(-1);if(e.key==='ArrowRight'&&e.target!==rib)step(1)});
 render();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&D.at&&Date.now()-D.at>30*60e3)location.reload()});
