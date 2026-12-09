@@ -590,6 +590,10 @@ details.layer>summary h3{font-size:15px}
 .relc{display:flex;flex-wrap:wrap;gap:5px}.relc button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;min-height:30px}.relc button[aria-pressed=true]{background:var(--ink);color:var(--app);border-color:var(--ink)}
 .relm{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-top:6px}.relm input{width:90px}
 #relmsg{color:var(--no);font-weight:700}
+.relbox{padding:10px 12px}.relbox h3{font-size:15px;margin:0 0 6px}.relbox h3 small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.relmore{display:flex;align-items:baseline;gap:8px;width:100%;margin:8px 0 0;padding:9px 12px;border:0;border-radius:12px;background:var(--ink);color:var(--app);font:inherit;font-weight:800;font-size:14px;text-align:left;cursor:pointer}.relmore small{font-weight:600;font-size:12px;opacity:.8}
+.relg{margin-top:6px}.relg>span{display:block;font-size:12.5px;font-weight:800;margin-bottom:3px}.relg>span small{font-weight:600;color:var(--mut);font-size:11.5px;margin-left:5px}.relbox .relc button{padding:4px 9px;min-height:28px;font-size:12.5px}.relbox .relm{margin-top:5px}
+#relc{margin-top:8px}.relbox .btn{margin-top:4px}
 </style>
 
 <div class="app" id="app">
@@ -1053,39 +1057,44 @@ const obsPending=()=>{const n=obGet(OBQ,[]).length;return n?n+(n>1?' reports wai
 function obsSend(o,del){const it={region:REGION.id,spot:o.spot,t:o.t,dev:devId(),at:Date.now()};if(del)it.del=1;else{it.kind=o.full?'full':'q';it.data=Object.assign({lvl:o.lvl,sport:'surf'},o.full||{z:o.z,w:o.w});it.prev=o.prev||{};it.app=(EN?'en':'fr')+'|'+(D.src||'')}obsQueue(it)}
 window.addEventListener('online',()=>obsFlush());
 const OBSZ={'-1':'smaller','0':'same','1':'bigger'},OBSW={'0':'wind OK','1':'wind bad'};
-function obsRow(s,r){if(!r||stale||S.day!==0)return '';const hr=Math.min(S.hr,NOW.hr),t=tkey(0,hr),of=obsFind(s.id,t);
-  /* Bouton « Conditions réelles » (demande de Valentin, 9 déc. 2026) : toujours visible sur le verdict du jour, ouvre le relevé complet à l'heure actuelle. */
-  const cond=of&&of.full?'<div class="obs done cond"><span>Real conditions '+(of.sent?'sent':'saved')+' for '+esc(s.name)+', '+esc(HH(H0+hr))+'. Thanks!</span><button class="link" data-rel="1">Edit</button></div>':'<button class="condbtn" data-rel="1"><b>Real conditions</b><span>At the spot? Tell us what you see</span></button>';
-  if(S.hr>NOW.hr)return cond;const o=obsFind(s.id,r.t);let q='';
-  if(o&&o.full)q='';
-  else if(!o)q='<div class="obs"><b>How was it?</b><span class="obsb"><button data-obs="-1">Smaller</button><button data-obs="0">Same</button><button data-obs="1">Bigger</button></span></div>';
-  else if(o.w==null)q='<div class="obs"><b>And the wind?</b><span class="obsb"><button data-obsw="0">OK</button><button data-obsw="1">Bad</button></span></div>';
-  else q='<div class="obs done"><span>Thanks, saved: '+OBSZ[o.z]+', '+OBSW[o.w]+'.</span><button class="link" data-obsundo="1">Undo</button></div>';
-  return cond+q}
+function obsRow(s,r){if(!r||stale||S.day!==0)return '';return relInline(s)}
 /* Choix du relevé. Taille : repères du corps de l'app (fonction taille), valeur en mètres = milieu de la tranche, repère et pas mesure. */
 const RVZ=[['plat','Flat',0],['chev','Ankles',0.15],['gen','Knees',0.45],['tai','Waist',0.75],['poi','Chest',1.1],['tet','Head',1.55],['plus','Overhead',2.2],['x2','Double overhead',3]];
 const RVF=[
  ['q','Quality',[['1','Poor'],['2','Meh'],['3','Fair'],['4','Good'],['5','Excellent']]],
+ ['pe','Time between waves',[['c','Under 8 s'],['m','8 to 12 s'],['l','Over 12 s'],['nsp','Not sure']]],
  ['ry','Sets',[['reg','Regular'],['esp','Spaced out'],['rare','Rare']]],
- ['wf','Wind felt',[['0','None'],['1','Light'],['2','Medium'],['3','Strong']]],
+ ['wf','Wind',[['0','None'],['1','Light'],['2','Medium'],['3','Strong']]],
  ['wdir','It comes',[['off','From land'],['side','Cross-shore'],['on','From sea'],['nsp','Not sure']]],
  ['sf','Water surface',[['lisse','Glassy'],['ridee','Rippled'],['hachee','Choppy']]],
+ ['ti','Tide',[['tb','Low'],['tm','Rising'],['th','High'],['td','Falling'],['tn','Not sure']]],
  ['cr','Crowd',[['0','Nobody'],['1','1 to 5'],['2','6 to 15'],['3','More than 15']]],
  ['cu','Current',[['0','None'],['1','A little'],['2','Strong']]]];
 const RV0={spot:null,hr:null,z:null,m:'',c:''};let RVS=Object.assign({},RV0);
-function relOpen(s,hr){const o=obsFind(s.id,tkey(0,hr));RVS=Object.assign({},RV0,{spot:s.id,hr},o&&o.full?o.full:{});RVS.spot=s.id;RVS.hr=hr;S.sheet='__rel'}
-function relView(){const s=byId[RVS.spot]||SP[0],hmax=NOW.hr;const hrs=[];for(let h=0;h<=hmax;h++)hrs.push(h);
+function relInit(id,hr){const o=obsFind(id,tkey(0,hr));RVS=Object.assign({},RV0,o&&o.full?o.full:{},{spot:id,hr,key:id+'|'+hr,lock:false,edit:false,lv:o&&o.full&&o.full.lv!=null?o.full.lv:String(P.L)})}
+function relOpen(s,hr){relInit(s.id,hr);RVS.edit=true;S.sheet='__rel'}
+function relBody(){const s=byId[RVS.spot]||SP[0],hmax=NOW.hr;const hrs=[];for(let h=0;h<=hmax;h++)hrs.push(h);
   const chips=(k,opts)=>`<div class="relc" data-relk="${k}">${opts.map(([v,t])=>`<button data-relv="${v}" aria-pressed="${RVS[k]===v}">${esc(t)}</button>`).join('')}</div>`;
+  const row=(t,k,o)=>`<div class="relg"><span>${esc(t)}</span>${chips(k,o)}</div>`;
   const r=R(s.id,0,RVS.hr);
-  return `<div class="sheet" data-close="1"><div role="dialog" aria-label="Real conditions"><div class="shead"><i class="grab"></i><div class="xrow"><h2>Real conditions</h2><button class="xbtn" data-x="1" aria-label="Close" title="Close">×</button></div></div>
-  <p class="small">What you see at the spot. We compare it with the forecast to correct it, spot by spot.</p>
-  <div class="relr"><label>Spot <select id="relspot">${SP.map(x=>`<option value="${x.id}"${x.id===s.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>Hour <select id="relhr">${hrs.map(h=>`<option value="${h}"${h===RVS.hr?' selected':''}>${esc(HH(H0+h))}</option>`).join('')}</select></label></div>
+  return `<div class="relr"><label>Spot <select id="relspot">${SP.map(x=>`<option value="${x.id}"${x.id===s.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>Hour <select id="relhr">${hrs.map(h=>`<option value="${h}"${h===RVS.hr?' selected':''}>${esc(HH(H0+h))}</option>`).join('')}</select></label></div>
   ${r?`<p class="small relp">App forecast: waves ${esc(taille(r.hb))} (${H(r.hb)} at shore), wind ${W(r.ws)} ${esc(REL[r.rel]||'')}.</p>`:''}
-  <h3 class="relh">Wave size at shore <small>(on a standing surfer)</small></h3>${chips('z',RVZ)}
-  <label class="relm">or in metres <input id="relm" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="${esc(RVS.m)}" placeholder="e.g. 1.2"></label>
-  ${RVF.map(([k,t,o])=>`<h3 class="relh">${esc(t)}</h3>${chips(k,o)}`).join('')}
-  <h3 class="relh">A note <small>(optional)</small></h3><textarea id="relc" maxlength="280" rows="2" placeholder="e.g. closes out at high tide, left is better">${esc(RVS.c)}</textarea>
-  <p class="small" id="relmsg"></p><button class="btn" data-relsend="1">Send report</button><p class="small" id="relq">${obsPending()}</p></div></div>`}
+  <div class="relg"><span>Wave size <small>on a standing surfer</small></span><div>${chips('z',RVZ)}<label class="relm">or in metres <input id="relm" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="${esc(RVS.m)}" placeholder="e.g. 1.2"></label></div></div>
+  ${RVF.map(([k,t,o])=>row(t,k,o)).join('')}
+  ${row('Your level','lv',LV.map((x,i)=>[String(i),x]))}
+  <textarea id="relc" maxlength="280" rows="2" placeholder="A note (optional): e.g. closes out at high tide, left is better">${esc(RVS.c)}</textarea>
+  <p class="small" id="relmsg"></p><button class="btn" data-relsend="1">Send real conditions</button><p class="small" id="relq">${obsPending()}</p>`}
+function relView(){return `<div class="sheet" data-close="1"><div role="dialog" aria-label="Real conditions"><div class="shead"><i class="grab"></i><div class="xrow"><h2>Real conditions</h2><button class="xbtn" data-x="1" aria-label="Close" title="Close">×</button></div></div>${relBody()}</div></div>`}
+/* Bloc « Conditions réelles » ouvert directement sous le verdict du jour (demande de Valentin, 9 déc. 2026 : le formulaire complet, pas seulement plus petit / plus gros). */
+function relInline(s){const hr=Math.min(S.hr,NOW.hr),key=s.id+'|'+hr;if(!RVS.lock&&RVS.key!==key)relInit(s.id,hr);
+  const head='<h3>Real conditions <small>At the spot? Tell us what you see, we use it to correct the forecast.</small></h3>';
+  if(RVS.open)return `<div class="box relbox" id="relbox">${head}${relBody()}<button class="link" data-relclose="1">Collapse</button></div>`;
+  const t=tkey(0,hr),o=obsFind(s.id,t),more='<button class="relmore" data-relopen="1">Go further ›<small>size, wind, tide, crowd…</small></button>';let q;
+  if(o&&o.full)q=`<div class="obs done"><span>Full report ${o.sent?'sent':'saved'} for ${esc(HH(H0+hr))}. Thanks!</span><button class="link" data-relopen="1">Edit</button></div>`;
+  else if(!o)q='<div class="obs"><b>How was it?</b><span class="obsb"><button data-obs="-1">Smaller</button><button data-obs="0">Same</button><button data-obs="1">Bigger</button></span></div>'+more;
+  else if(o.w==null)q='<div class="obs"><b>And the wind?</b><span class="obsb"><button data-obsw="0">OK</button><button data-obsw="1">Bad</button></span></div>'+more;
+  else q='<div class="obs done"><span>Thanks, saved: '+OBSZ[o.z]+', '+OBSW[o.w]+'.</span><button class="link" data-obsundo="1">Undo</button></div>'+more;
+  return `<div class="box relbox" id="relbox">${head}${q}</div>`}
 function obsBox(){const a=obsAll(),n=a.filter(o=>o.full).length,ns=a.filter(o=>o.sent).length;return '<div class="box"><h3>My reports</h3><p class="small">'+(a.length?a.length+' report(s), including '+n+' full report(s). '+ns+' sent to the Surf Check server to correct the forecasts.':'At the spot, tap “Real conditions” under today’s verdict.')+'</p><p class="small" id="relq">'+obsPending()+'</p>'+(a.length?'<button class="btn ghost" data-obscopy="1">Copy my reports</button><p class="small" id="obsmsg"></p>':'')+'</div>'}
 /* Accord entre modèles météo (r.fb, calculé par engine.js) : rien n'est affiché quand ils sont d'accord ou que l'info manque. */
 function relLine(r){if(!r||!r.fb)return '';const t=r.fb===3?'To be confirmed: weather models disagree on swell and wind at this time. Check a webcam.':r.fb===1?'To be confirmed: weather models disagree on swell size at this time. Check a webcam.':'To be confirmed: weather models disagree on wind strength at this time. Check a webcam.';return '<p class="relw">'+t+'</p>'}
@@ -1450,7 +1459,7 @@ function wingView(){
   const row=({w,e})=>{const sz=e?wingSize(e.ws):'';
     return `<details class="wrow" data-f="w_${w.id}"${OPENF.has('w_'+w.id)?' open':''}><summary><span class="pill wv" style="background:${col(e?e.v:null)}">${e?WORD(e.v):'–'}</span><span class="fn"><b>${esc(w.name)}</b><small>${esc(w.zone===w.name?(w.sub||''):w.zone)}</small></span><span class="fi">${e?Wn(e.ws)+'/'+Wn(e.gu)+' '+WU():'–'}<small>${e?(e.rel==='?'?card(e.wd):REL[e.rel])+(sz?' · '+sz:''):''}</small></span></summary>
     <div class="wb">${e?`<ul class="why">${e.why.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
-    ${kv('Water',WWAT[w.water])}${kv('Spot',w.plan)}${kv('Bottom',w.depth)}${kv('Wind',w.wind)}${kv('Launch',w.launch)}${kv('Hazards',w.obst)}${kv('Rules',w.rules)}${kv('Level',w.level)}${kv('Season',w.season)}${kv('Tide',w.tide)}
+    ${kv('Water',WWAT[w.water])}${kv('Water surface',w.plan)}${kv('Bottom',w.depth)}${kv('Wind',w.wind)}${kv('Launch',w.launch)}${kv('Hazards',w.obst)}${kv('Rules',w.rules)}${kv('Level',w.level)}${kv('Season',w.season)}${kv('Tide',w.tide)}
     ${w.boat?'<p class="hint">Boat access.</p>':''}${w.partial?'<p class="hint">Only rideable in some winds or some places.</p>':''}
     ${e?`<p class="hint">Wind: forecast for the surf spot ${esc(e.n.s.name)}, à ${fmt(e.n.d,0)} km${e.n.d>8?': may differ on site':''}.${sz?' Wing for '+P.weight+' kg: estimate from Decathlon (15 to 20 knots) and Sroka (smaller above).':''}</p>`:''}
     <p class="wsrc">Sources (kite page): ${w.src.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(EN?x[2]:x[0])}</a>`).join(' · ')}</p></div></details>`};
@@ -1486,16 +1495,16 @@ function sunMin(date,lat,lon){const d=new Date(date+'T12:00:00Z');const n=Math.r
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
 function ksFR(r,L,sp,ex){const [mn,lo,hi,mx]=KR[L];const ws=r.ws??0;let s;const st=[];const add=ex?(t,v,why,eff,k)=>st.push({t,v,why,eff,k}):()=>{};const lv=KLVF[L].toLowerCase();
   if(ws<mn)s=ws/mn*3;else if(ws<lo)s=3+(ws-mn)/(lo-mn)*6;else if(ws<=hi)s=9+(1-Math.abs((ws-(lo+hi)/2)/((hi-lo)/2)));else if(ws<mx)s=9-(ws-hi)/(mx-hi)*6;else s=Math.max(0,3-(ws-mx));
-  add("Force du vent",`${fmt(ws,1)} knots de moyenne`,`Pour un ${lv}, la bonne zone va de ${lo} at ${hi} nœuds. En dessous de ${mn}, l'aile tombe ou ne te tire pas assez pour avancer. Au dessus de ${mx}, elle tire trop fort pour être tenue. `+(ws<mn?"Ici il en manque.":ws<lo?"Ici c'est un peu juste.":ws<=hi?"Ici on est en plein dedans.":ws<mx?"Ici c'est déjà costaud.":"Ici c'est trop."),`point de départ ${f1(clamp(s,0,10))}/10`,ws<mn||ws>=mx?"no":ws<lo||ws>hi?"mid":"go");
+  add("Force du vent",`${fmt(ws,1)} knots de moyenne`,`Pour un ${lv}, la bonne zone va de ${lo} at ${hi} nœuds. En dessous de ${mn}, l'aile tombe ou ne te tire pas assez for avancer. Au dessus de ${mx}, elle tire trop fort for être tenue. `+(ws<mn?"Ici il en manque.":ws<lo?"Ici c'est un peu juste.":ws<=hi?"Ici on est en plein dedans.":ws<mx?"Ici c'est déjà costaud.":"Ici c'est trop."),`point de départ ${f1(clamp(s,0,10))}/10`,ws<mn||ws>=mx?"no":ws<lo||ws>hi?"mid":"go");
   const gu=r.gu??ws,dg=r.dg;let d=0;
   if(dg>10||(ws>6&&gu/ws>1.6))d=L===0?-2:-1.4;else if(dg>7)d=L===0?-1:-0.6;s+=d;
   add("Rafales",`${fmt(gu,0)} nœuds, soit ${fmt(dg,0)} de plus que la moyenne`,`Une rafale, c'est un coup de vent de quelques secondes. Jusqu'à 7 knots d'écart, l'aile tire de façon régulière. Au delà, elle donne des à-coups qui peuvent te soulever ou t'arracher.`,d?`${f1(d)} point${Math.abs(d)>=2?"s":""}`:"pas de pénalité",d<=-1.4?"no":d<0?"mid":"go");
   if(gu>GLIM[L]){s=Math.min(s,3.5);add("Gusts trop fortes",`${fmt(gu,0)} knots`,`Au dessus de ${GLIM[L]} knots en rafale, c'est plus que ce qu'un ${lv} peut encaisser sans danger.`,"note plafonnée à 3,5","no")}
-  const o=r.rel.o;const bw=inBad(r.wd,sp);const RW={off:"de la terre towards the offshore: si tu as un souci, tu pars au offshore et personne ne peut te ramener. C'est la règle numéro un: jamais de kite en offshore.",coff:"de biais depuis la terre: il t'éloigne du bord, et il est irrégulier parce qu'il a traversé la terre.",side:"le long de la plage: si tu tombes, tu dérives le long du bord, ni towards the offshore ni sur la plage. C'est le cas idéal.",con:"de biais depuis la mer: si tu tombes, it te ramène doucement towards the bord. Très bien, surtout pour apprendre.",on:"de la mer droit vers la plage: il te pousse towards the sable, les arbres et les obstacles. Décoller et atterrir devient délicat.","?":"dans une direction inconnue."};
+  const o=r.rel.o;const bw=inBad(r.wd,sp);const RW={off:"de la terre towards the offshore: si tu as un souci, tu pars au offshore et personne ne peut te ramener. C'est la règle numéro un: jamais de kite en offshore.",coff:"de biais depuis la terre: il t'éloigne du bord, et il est irrégulier parce qu'il a traversé la terre.",side:"le long de la plage: si tu tombes, tu dérives le long du bord, ni towards the offshore ni sur la plage. C'est le cas idéal.",con:"de biais depuis la mer: si tu tombes, it te ramène doucement towards the bord. Très bien, surtout for apprendre.",on:"de la mer droit vers la plage: il te pousse towards the sable, les arbres et les obstacles. Décoller et atterrir devient délicat.","?":"dans une direction inconnue."};
   d=0;let cap=null;if(o>=1){cap=1.5;s=Math.min(s,1.5)}else if(o>=.5||bw){if(L===0){cap=2.5;s=Math.min(s,2.5)}else{d=L===1?-2.5:-1.2;s+=d}}else if(o===0)d=0.3,s+=0.3;else if(o<=-1){d=-[2,1,0.5][L];s+=d}
   add("Direction du vent",`vient ${cardLF(r.wd)}, ${r.rel.l}`,sp.face==null?"Sur un îlet, it y a de l'eau tout autour: pas de offshore wind au départ. Mais en cas de casse, tu dérives towards the large, d'où le bateau obligatoire.":`La plage regarde towards the ${card(sp.face)}. Le vent souffle donc ${RW[r.rel.k]}`+(bw?` En plus, sur ce spot: ${bw}.`:""),cap!=null?`note plafonnée à ${f1(cap)}`:d?`${d>0?"+":""}${f1(d)} point${Math.abs(d)>=2?"s":""}`:"pas de pénalité",cap!=null||d<=-2?"no":d<0?"mid":"go");
   const q=squall(r);d=0;if(q===2){s=Math.min(s,0.5)}else if(q===1){d=L===0?-2:-1.2;s+=d}
-  add("Orages et grains",q===2?"orage annoncé":q===1?`averses, CAPE ${r.cape==null?"–":Math.round(r.cape)} J/kg`:"rien d'annoncé",q===2?"La foudre et les rafales d'orage: aile au sol, sans discussion.":q===1?"Un grain, c'est un nuage d'averse qui arrive avec une grosse rafale et un changement de direction. La CAPE mesure l'énergie pour les orages: plus elle est haute, plus les grains sont violents.":"Pas d'orage ni de grosse averse prévus à cette heure.",q===2?"note plafonnée à 0,5":d?`${f1(d)} points`:"pas de pénalité",q===2?"no":q===1?"mid":"go");
+  add("Orages et grains",q===2?"orage annoncé":q===1?`averses, CAPE ${r.cape==null?"–":Math.round(r.cape)} J/kg`:"rien d'annoncé",q===2?"La foudre et les rafales d'orage: aile au sol, sans discussion.":q===1?"Un grain, c'est un nuage d'averse qui arrive avec une grosse rafale et un changement de direction. La CAPE mesure l'énergie for les orages: plus elle est haute, plus les grains sont violents.":"Pas d'orage ni de grosse averse prévus à cette heure.",q===2?"note plafonnée à 0,5":d?`${f1(d)} points`:"pas de pénalité",q===2?"no":q===1?"mid":"go");
   if((r.pr??0)>3){s-=0.5;add("Pluie",`${fmt(r.pr,0)} mm`,"La pluie réduit la visibilité et perturbe le vent.","−0,5 point","mid")}
   if(sp.water==="waves"&&L===0&&r.hb>0.8){s=Math.min(s,3);add("Waves",`${fmt(r.hb)} m sur le reef`,"Apprendre dans les vagues sur du corail, c'est trop risqué: l'aile tombe à l'eau et la vague t'emmène sur le reef.","note plafonnée à 3","no")}
   if(sp.water==="waves"&&L===1&&r.hb>2){s=Math.min(s,3.5);add("Waves",`${fmt(r.hb)} m`,"Plus de 2 m de vagues, c'est un terrain d'expert.","note plafonnée à 3,5","no")}
@@ -1539,7 +1548,7 @@ function kiteView(){
     return `<details class="wrow" data-f="k_${w.id}"${op?' open':''}><summary><span class="pill" style="background:${col(e?e.v:null)}">${e?fmt(e.v):'–'}</span><span class="fn"><b>${esc(w.name)}</b><small>${esc(w.zone===w.name?(w.sub||''):w.zone)}</small></span><span class="fi">${e?Wn(e.r.ws)+'/'+Wn(e.r.gu)+' '+WU():'–'}<small>${e?esc(e.r.rel.l)+(sz?' · '+sz+' m²':''):''}</small></span></summary>
     <div class="wb">${e?`<details class="kwhy" data-f="${wk}"${OPENF.has(wk)?' open':''}><summary>Why this verdict? The step-by-step calculation</summary><p class="hint">We start from the wind strength, which gives a starting score out of 10. Then each factor takes points off or caps the score.</p><ol class="ksteps">${e.st.map(x=>`<li class="k-${x.k}"><b>${esc(x.t)}</b> <span>${esc(x.v)}</span><br>${esc(x.why)}<br><em>${esc(x.eff)}</em></li>`).join('')}</ol><p><b>Final score: ${fmt(e.v)}/10, so ${WORD(e.v)}.</b> GO from 6.5; MEH from 4 to 6.5; NO below 4.</p></details>`:''}
     ${sz?`<p><b>Kite</b> ${sz} m² on a twin-tip for ${P.weight} kg (weight × 2.2 ÷ wind), ${kSize(e.r.ws/0.7)} m² on a foil.</p>`:''}
-    ${kv('Water',WWAT[w.water])}${kv('Spot',w.plan)}${kv('Bottom',w.depth)}${kv('Wind',w.wind)}${kv('Launch',w.launch)}${kv('Hazards',w.obst)}${kv('Rules',w.rules)}${kv('Level',w.level)}${kv('Season',w.season)}${kv('Tide',w.tide)}
+    ${kv('Water',WWAT[w.water])}${kv('Water surface',w.plan)}${kv('Bottom',w.depth)}${kv('Wind',w.wind)}${kv('Launch',w.launch)}${kv('Hazards',w.obst)}${kv('Rules',w.rules)}${kv('Level',w.level)}${kv('Season',w.season)}${kv('Tide',w.tide)}
     ${w.boat?'<p class="hint">Boat access.</p>':''}${w.partial?'<p class="hint">Only rideable in some winds or some places.</p>':''}
     ${e?`<p class="hint">Wind and waves: forecast for the surf spot ${esc(e.n.s.name)}, à ${fmt(e.n.d,0)} km${e.n.d>8?': may differ on site':''}. Sun: ${e.r.sunrise} → ${e.r.sunset}.</p>`:''}
     <p class="wsrc">Sources: ${w.src.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(EN?x[2]:x[0])}</a>`).join(' · ')}</p></div></details>`};
@@ -1652,20 +1661,22 @@ $('main').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.kite=false;S.wing=false;S.back=null;S.tab=b.dataset.tab;if(S.tab==='moi'&&!P.onb){S.ob=0;S.obd=null}S.wing=false;S.zone=null;render()}});
 function act(e){const t=e.target;
   const q=sel=>t.closest(sel);let b;
-  if((b=q('[data-obs],[data-obsw],[data-obsundo]'))){const c=cur();const r=c&&R(c.s.id,S.day,S.hr);if(!r)return;const k=obsKey(c.s.id,r.t);let a=obsAll();let o=null,del=false;
+  if((b=q('[data-obs],[data-obsw],[data-obsundo]'))){const c=cur();const r=c&&R(c.s.id,0,Math.min(S.hr,NOW.hr));if(!r)return;const k=obsKey(c.s.id,r.t);let a=obsAll();let o=null,del=false;
     if(b.dataset.obsundo){o=a.find(x=>x.k===k);a=a.filter(x=>x.k!==k);del=true}
     else if(b.dataset.obs!=null){a=a.filter(x=>x.k!==k);o={k,region:REGION.id,spot:c.s.id,name:c.s.name,t:r.t,z:+b.dataset.obs,w:null,hb:r.hb,hs:r.hs,sp:r.sp,sd:r.sd,ws:r.ws,wd:r.wd,score:[r.s0,r.s3,r.s1,r.s2],fb:r.fb??null,lvl:P.L,prev:prevOf(r),at:new Date().toISOString()};a.push(o)}
     else{o=a.find(x=>x.k===k);if(o){o.w=+b.dataset.obsw;o.sent=0}}
     obsSave(a);if(o)obsSend(o,del);render(true);return}
+  if((b=q('[data-relopen]'))){RVS.open=true;RVS.edit=true;render(true);setTimeout(()=>{const x=$('relbox');if(x)x.scrollIntoView({block:'start',behavior:'smooth'})},30);return}
+  if((b=q('[data-relclose]'))){RVS.open=false;render(true);return}
   if((b=q('[data-rel]'))){const c=cur();if(!c)return;relOpen(c.s,Math.min(S.hr,NOW.hr));render(true);return}
   if((b=q('[data-relv]'))){const g=b.closest('[data-relk]'),k=g.dataset.relk,v=b.dataset.relv;RVS[k]=RVS[k]===v?null:v;if(k==='z'&&RVS.z){RVS.m='';const m=$('relm');if(m)m.value=''}
     [...g.children].forEach(x=>x.setAttribute('aria-pressed',RVS[k]===x.dataset.relv));const mm=$('relmsg');if(mm)mm.textContent='';return}
   if((b=q('[data-relsend]'))){const m=$('relm'),cm=$('relc');RVS.m=m?m.value.trim().replace(',','.'):'';RVS.c=cm?cm.value.trim().slice(0,280):'';const mv=RVS.m===''?null:+RVS.m;
     if(!RVS.z&&(mv==null||!(mv>=0&&mv<=10))){const mm=$('relmsg');if(mm)mm.textContent='Pick at least the wave size.';return}
     const s=byId[RVS.spot],t=tkey(0,RVS.hr),r=R(s.id,0,RVS.hr);if(!r)return;const k=obsKey(s.id,t);
-    const full={z:RVS.z,zm:RVS.z?RVZ.find(x=>x[0]===RVS.z)[2]:mv,m:mv};RVF.forEach(([f])=>{if(RVS[f]!=null)full[f]=RVS[f]});if(RVS.c)full.c=RVS.c;
+    const full={lv:RVS.lv,z:RVS.z,zm:RVS.z?RVZ.find(x=>x[0]===RVS.z)[2]:mv,m:mv};RVF.forEach(([f])=>{if(RVS[f]!=null)full[f]=RVS[f]});if(RVS.c)full.c=RVS.c;
     let a=obsAll().filter(x=>x.k!==k);const o={k,region:REGION.id,spot:s.id,name:s.name,t,full,lvl:P.L,prev:prevOf(r),at:new Date().toISOString()};a.push(o);obsSave(a);obsSend(o);
-    S.sheet=null;render(true);return}
+    S.sheet=null;RVS.open=false;render(true);return}
   if((b=q('[data-obscopy]'))){const txt=JSON.stringify(obsAll());const m=$('obsmsg');const ok=()=>{if(m)m.textContent='Copied. Paste it into a message.'};
     try{navigator.clipboard.writeText(txt).then(ok,()=>{if(m){m.textContent='';const ta=document.createElement('textarea');ta.value=txt;ta.rows=4;ta.style.width='100%';m.appendChild(ta);ta.select()}})}catch(x){if(m)m.textContent=txt}return}
   if((b=q('.gl'))){S.gl=b.dataset.gl;if(!P.glSeen){P.glSeen=true;save()}render(true);return}
@@ -1719,9 +1730,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-region]');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;const l=b.dataset.lang;try{localStorage.setItem('sc_lang',l)}catch(x){}if((l==='en')===EN)return;
   if(window.SCAPP){try{window.name=JSON.stringify(Object.assign((()=>{try{return JSON.parse(window.name)||{}}catch(x){return {}}})(),{sc_lang:l}))}catch(x){}location.reload();return}
   location.href=(document.querySelector('link[rel=alternate][hreflang='+l+']')||{}).href||location.href});$('layer').addEventListener('click',act);
-document.addEventListener('input',e=>{if(e.target.id==='bq'){BQ=e.target.value;const pos=e.target.selectionStart;render(true);const i=$('bq');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}return}if(e.target.id==='weight'||e.target.id==='obweight'){P.weight=+e.target.value;save();const o=$('obw');if(o)o.textContent=P.weight+' kg';if(e.target.id==='weight'){const b=e.target.previousElementSibling?.querySelector('b');if(b)b.textContent=P.weight+' kg'}}
+document.addEventListener('input',e=>{if(e.target.id==='relc'){RVS.c=e.target.value;return}if(e.target.id==='relm'){RVS.m=e.target.value;return}if(e.target.id==='bq'){BQ=e.target.value;const pos=e.target.selectionStart;render(true);const i=$('bq');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}return}if(e.target.id==='weight'||e.target.id==='obweight'){P.weight=+e.target.value;save();const o=$('obw');if(o)o.textContent=P.weight+' kg';if(e.target.id==='weight'){const b=e.target.previousElementSibling?.querySelector('b');if(b)b.textContent=P.weight+' kg'}}
   if(e.target.id==='thr'){P.thr=+e.target.value;save()}});
-document.addEventListener('change',e=>{if(e.target.id==='thr')render(true);if(e.target.id==='relspot'||e.target.id==='relhr'){const m=$('relm'),c=$('relc');if(m)RVS.m=m.value;if(c)RVS.c=c.value;if(e.target.id==='relspot')RVS.spot=e.target.value;else RVS.hr=+e.target.value;render(true)}});
+document.addEventListener('change',e=>{if(e.target.id==='thr')render(true);if(e.target.id==='relspot'||e.target.id==='relhr'){const m=$('relm'),c=$('relc');if(m)RVS.m=m.value;if(c)RVS.c=c.value;RVS.lock=true;if(e.target.id==='relspot')RVS.spot=e.target.value;else RVS.hr=+e.target.value;render(true)}});
 setTimeout(obsFlush,2500);
 document.addEventListener('keydown',e=>{if(e.target.id==='addIn'&&e.key==='Enter'){e.preventDefault();addSource(CMP.s);return}if(e.target.closest('input'))return;if(S.ob!=null||S.sheet)return;if(e.key==='ArrowLeft'&&e.target!==rib)step(-1);if(e.key==='ArrowRight'&&e.target!==rib)step(1)});
 render();
