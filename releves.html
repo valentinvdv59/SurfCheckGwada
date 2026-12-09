@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Relevés · Surf Check</title>
+<style>
+:root{--ink:#0c2430;--mut:#5d7480;--line:#d7e2e6;--bg:#f3f7f8;--card:#fff;--go:#1f9d6b;--mid:#d08a12;--no:#d0483b;--sl:#3366cc}
+*{box-sizing:border-box}body{margin:0;font:14px/1.35 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:#0f6a7d;color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+header b{font-size:16px;margin-right:auto}header select,header button,header input{font:inherit;font-size:13px;border-radius:8px;border:0;padding:5px 8px}
+header button{background:#fff;color:#0f6a7d;font-weight:700}
+main{padding:10px 12px 40px}h2{font-size:15px;margin:14px 0 6px}.small{font-size:12px;color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{position:sticky;top:0;background:#eaf1f3;font-size:11.5px;color:var(--mut)}td.w{white-space:normal;min-width:160px;max-width:260px}
+.sc{color:#0f6a7d;font-weight:700}.slv{color:var(--sl);font-weight:700}.ob{font-weight:800}
+.pos{color:var(--no)}.neg{color:var(--sl)}.ok{color:var(--go)}
+button.e{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 6px;font:inherit;font-size:12px;cursor:pointer}
+form.sl{display:flex;flex-wrap:wrap;gap:6px;align-items:end}form.sl label{display:flex;flex-direction:column;font-size:11.5px;color:var(--mut);gap:2px}
+form.sl input,form.sl select{font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:8px;width:92px}form.sl select{width:auto}
+form.sl button{font:inherit;font-weight:700;border:0;border-radius:8px;background:#0f6a7d;color:#fff;padding:7px 12px}
+#msg{font-weight:700}.key{max-width:420px}
+</style></head><body>
+<header><b>Relevés des surfeurs</b>
+<select id="freg"><option value="">Toutes régions</option></select>
+<select id="fspot"><option value="">Tous les spots</option></select>
+<select id="fper"><option value="7">7 derniers jours</option><option value="30" selected>30 derniers jours</option><option value="0">Tout</option></select>
+<select id="fkind"><option value="">Rapides et complets</option><option value="full">Complets seulement</option></select>
+<button id="csv">Export Excel</button><button id="reload">Actualiser</button></header>
+<main>
+<p id="msg" class="small"></p>
+<div id="keybox" class="box" hidden><p>Colle ta clé d’accès (donnée dans le fil Claude) :</p><input id="key" class="key" type="password"> <button id="keyok">OK</button></div>
+<div id="out"></div>
+</main>
+<script>
+const URL0="https://surfcheck-releves.valentin-vandevelde.workers.dev";const SPOTS={"gwada":{"lemoule":"Le Spot","salabouelle":"La Bouelle","t2":"T2","alizes":"Les Alizés","abattoir":"L'Abattoir","stfrancois":"Le Vieux Port","roba":"Roba","labarque":"La Barque","perfect":"Perfect","gourde":"Anse à la Gourde","lachaise":"La Chaise","chateaux":"Pointe des Châteaux","helleux":"Le Helleux","ladigue":"La Digue","latable":"La Table","petithavre":"Petit-Havre","chapelle":"Anse Bé","plombier":"Le Plombier","portlouis":"Le Souffleur","droitegauche":"Droite-Gauche","antigues":"Pointe d'Antigues","intermediaire":"L'Intermédiaire","bananier":"Bananier","cluny":"Cluny","mggalets":"Les Galets","mgbasses":"Les Basses","mgcoq":"Anse du Coq"},"bask":{"barre":"La Barre","cavaliers":"Les Cavaliers","corsaires":"Les Corsaires","sablesdor":"Les Sables d'Or","club":"Le Club","grandeplage":"Grande Plage","cotebasques":"Côte des Basques","marbella":"Marbella","milady":"Milady","ilbarritz":"Ilbarritz","erretegia":"Erretegia","bidartcentre":"Bidart Centre","uhabia":"Uhabia","parlementia":"Parlementia","avalanche":"Avalanche","cenitz":"Cenitz","lafitenia":"Lafitenia","erromardie":"Erromardie","socoa":"Socoa","belharra":"Belharra","hendaye":"Grande Plage","vanthrax":"Vanthrax"}};
+/* Repères de taille de l'app (milieu de la tranche, en mètres, au bord) : repère et pas mesure. */
+const Z={plat:['Plat',0],chev:['Chevilles',0.15],gen:['Genoux',0.45],tai:['Taille',0.75],poi:['Poitrine',1.1],tet:['Tête',1.55],plus:['Au-dessus de la tête',2.2],x2:['2× la taille',3]};
+const LAB={q:{1:'Mauvais',2:'Bof',3:'Correct',4:'Bon',5:'Excellent'},ry:{reg:'séries régulières',esp:'séries espacées',rare:'séries rares'},wf:{0:'pas de vent',1:'vent léger',2:'vent moyen',3:'vent fort'},wdir:{off:'de la terre',side:'de côté',on:'de la mer',nsp:'sens ?'},sf:{lisse:'eau lisse',ridee:'eau ridée',hachee:'eau hachée'},cr:{0:'personne',1:'1 à 5 surfeurs',2:'6 à 15',3:'plus de 15'},cu:{0:'pas de courant',1:'un peu de courant',2:'courant fort'}};
+const LV=['Débutant','Intermédiaire','Confirmé','Expert'],REL={off:'offshore',coff:'side-off',side:'side',con:'side-on',on:'onshore'};
+const QZ={'-1':'plus petit que prévu','0':'comme prévu','1':'plus gros que prévu'};
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=x=>x==null||isNaN(x)?'–':(+x).toFixed(1).replace('.',','),f2=x=>x==null||isNaN(x)?'–':(+x).toFixed(2).replace('.',',');
+const sgn=x=>x==null?'–':(x>0?'+':'')+f2(x);
+const J=s=>{try{return JSON.parse(s)||{}}catch(e){return {}}};
+const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'],MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const dt=t=>{const d=new Date(t.slice(0,10)+'T12:00Z');return JOURS[d.getUTCDay()]+' '+(+t.slice(8,10))+' '+MOIS[+t.slice(5,7)-1]};
+const hr=t=>(+t.slice(11,13))+' h';
+const spn=(r,s)=>(SPOTS[r]&&SPOTS[r][s])||s;
+let KEY=(location.hash.match(/k=([^&]+)/)||[])[1];if(KEY){localStorage.setItem('sc_admin',KEY);history.replaceState(null,'',location.pathname)}else KEY=localStorage.getItem('sc_admin');
+let DATA=null;
+async function load(){$('msg').textContent='Chargement…';if(!URL0){$('msg').textContent='Adresse du serveur des relevés pas encore réglée.';return}
+  if(!KEY){$('keybox').hidden=false;$('msg').textContent='';return}
+  try{const r=await fetch(URL0.replace(/\/$/,'')+'/list',{headers:{'x-admin-key':KEY}});const j=await r.json();if(!j.ok){$('msg').textContent=j.reason==='clé'?'Clé refusée.':'Erreur : '+(j.reason||r.status);if(j.reason==='clé'){$('keybox').hidden=false}return}
+    DATA=j;$('keybox').hidden=true;$('msg').textContent=j.releves.length+' relevé(s), '+j.surfline.length+' valeur(s) Surfline. Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.';fillFilters();draw()}
+  catch(e){$('msg').textContent='Serveur injoignable ('+e.message+').'}}
+function fillFilters(){const regs=[...new Set([...Object.keys(SPOTS),...DATA.releves.map(x=>x.region)])];const fr=$('freg'),v=fr.value;fr.innerHTML='<option value="">Toutes régions</option>'+regs.map(r=>`<option value="${r}">${r==='gwada'?'Guadeloupe':r==='bask'?'Pays basque':esc(r)}</option>`).join('');fr.value=v;spotOpts()}
+function spotOpts(){const r=$('freg').value,fs=$('fspot'),v=fs.value;const ids=new Set();(DATA?DATA.releves.concat(DATA.surfline):[]).forEach(x=>{if(!r||x.region===r)ids.add(x.region+'|'+x.spot)});
+  fs.innerHTML='<option value="">Tous les spots</option>'+[...ids].sort().map(k=>{const [g,s]=k.split('|');return `<option value="${k}">${esc(spn(g,s))}${r?'':' ('+g+')'}</option>`}).join('');fs.value=v}
+/* Une ligne = un spot à une heure : prévu Surf Check (pris dans le relevé), Surfline (saisi à la main), observé (relevés). */
+function rows(){const r=$('freg').value,sp=$('fspot').value,per=+$('fper').value,kind=$('fkind').value;
+  const lim=per?new Date(Date.now()-per*864e5).toISOString().slice(0,10):'';const keep=x=>(!r||x.region===r)&&(!sp||x.region+'|'+x.spot===sp)&&(!lim||x.t.slice(0,10)>=lim);
+  const sl={};DATA.surfline.filter(keep).forEach(x=>sl[x.region+'|'+x.spot+'|'+x.t]=Object.assign(J(x.data),{saisi:x.saisi}));
+  const out=[];const used=new Set();
+  DATA.releves.filter(keep).filter(x=>!kind||x.kind===kind).forEach(x=>{const k=x.region+'|'+x.spot+'|'+x.t;used.add(k);const d=J(x.data),p=J(x.prev);
+    const om=d.zm!=null?d.zm:(d.m!=null?d.m:null);const s=sl[k];const slm=s&&s.min!=null&&s.max!=null?(s.min+s.max)/2:null;
+    out.push({k,region:x.region,spot:x.spot,t:x.t,kind:x.kind,d,p,s,om,slm,dsc:om!=null&&p.hb!=null?om-p.hb:null,dsl:om!=null&&slm!=null?om-slm:null,recu:x.recu,app:x.app})});
+  Object.entries(sl).forEach(([k,s])=>{if(used.has(k)||kind)return;const [region,spot,t]=k.split('|');out.push({k,region,spot,t,kind:'sl',d:{},p:{},s,om:null,slm:s.min!=null&&s.max!=null?(s.min+s.max)/2:null})});
+  return out.sort((a,b)=>b.t.localeCompare(a.t)||a.spot.localeCompare(b.spot))}
+const med=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function obsTxt(o){const d=o.d;if(o.kind==='sl')return '<span class="small">pas de relevé</span>';if(o.kind==='q')return `<span class="ob">${esc(QZ[d.z]??'?')}</span>${d.w!=null?', vent '+(d.w?'gênant':'OK'):''}`;
+  const z=d.z?Z[d.z][0]+' (≈ '+f1(Z[d.z][1])+' m)':d.m!=null?f1(d.m)+' m':'?';const bits=['q','ry','wf','wdir','sf','cr','cu'].filter(k=>d[k]!=null).map(k=>LAB[k][d[k]]).filter(Boolean);
+  return `<span class="ob">${esc(z)}</span>${bits.length?' · '+esc(bits.join(', ')):''}${d.c?'<br><i>« '+esc(d.c)+' »</i>':''}`}
+function draw(){const R=rows();
+  // résumé par spot (relevés complets avec taille)
+  const by={};R.filter(o=>o.om!=null&&o.p.hb!=null).forEach(o=>{const k=o.region+'|'+o.spot;(by[k]=by[k]||{n:0,dsc:[],dsl:[],ratio:[]});const b=by[k];b.n++;b.dsc.push(o.dsc);if(o.dsl!=null)b.dsl.push(o.dsl);if(o.p.hb>0.1)b.ratio.push(o.om/o.p.hb)});
+  const q={};R.filter(o=>o.kind==='q').forEach(o=>{const k=o.region+'|'+o.spot;(q[k]=q[k]||{n:0,s:0,b:0});q[k].n++;if(o.d.z<0)q[k].s++;if(o.d.z>0)q[k].b++});
+  const keys=[...new Set([...Object.keys(by),...Object.keys(q)])].sort();
+  let h=`<h2>Résumé par spot</h2><div class="box"><table><tr><th>Spot</th><th>Relevés complets</th><th>Écart Surf Check<br>(observé − prévu)</th><th>Écart Surfline<br>(observé − milieu)</th><th>Facteur de taille suggéré<br>(médiane observé ÷ prévu)</th><th>Réponses rapides<br>plus petit / plus gros</th></tr>`;
+  h+=keys.map(k=>{const [g,s]=k.split('|'),b=by[k]||{n:0,dsc:[],dsl:[],ratio:[]},qq=q[k];const a=avg(b.dsc),c=avg(b.dsl),m=med(b.ratio);
+    return `<tr><td><b>${esc(spn(g,s))}</b></td><td>${b.n}</td><td class="${a==null?'':Math.abs(a)<0.15?'ok':a>0?'pos':'neg'}">${a==null?'–':sgn(a)+' m'}</td><td class="${c==null?'':Math.abs(c)<0.15?'ok':c>0?'pos':'neg'}">${c==null?'–':sgn(c)+' m'+' ('+b.dsl.length+')'}</td><td>${m==null?'–':'× '+f2(m)+(b.ratio.length<10?' <span class="small">(indicatif, '+b.ratio.length+' relevé'+(b.ratio.length>1?'s':'')+')</span>':'')}</td><td>${qq?qq.s+' / '+qq.b+' sur '+qq.n:'–'}</td></tr>`}).join('')||'<tr><td colspan="6" class="small">Aucun relevé sur cette période.</td></tr>';
+  h+=`</table><p class="small">Écart positif (rouge) : la mer était plus grosse que la prévision. Négatif (bleu) : plus petite. Vert : moins de 0,15 m d’écart. La taille observée vient des repères du corps (milieu de la tranche) ou des mètres saisis : c’est une estimation à l’œil, pas une mesure. Facteur suggéré : seuil de 10 relevés choisi par nous, pas une norme.</p></div>`;
+  h+=`<h2>Ajouter une valeur Surfline</h2><div class="box"><form class="sl" id="slf"><label>Spot<select name="sk">${Object.entries(SPOTS).map(([g,o])=>Object.entries(o).map(([id,n])=>`<option value="${g}|${id}">${esc(n)} (${g})</option>`).join('')).join('')}</select></label>
+   <label>Date<input name="d" type="date" value="${new Date(Date.now()-4*36e5).toISOString().slice(0,10)}" style="width:140px"></label><label>Heure<input name="h" type="number" min="0" max="23" value="${new Date(Date.now()-4*36e5).getUTCHours()}" style="width:64px"></label>
+   <label>Min (m)<input name="min" type="number" step="0.1" min="0"></label><label>Max (m)<input name="max" type="number" step="0.1" min="0"></label><label>Note Surfline<input name="note" list="slnotes" placeholder="POOR…" style="width:120px"></label>
+   <label>Vent (km/h)<input name="vent" type="number" min="0"></label><button>Enregistrer</button></form>
+   <datalist id="slnotes"><option>FLAT</option><option>VERY POOR</option><option>POOR</option><option>POOR TO FAIR</option><option>FAIR</option><option>FAIR TO GOOD</option><option>GOOD</option><option>EPIC</option></datalist>
+   <p class="small">Recopie ce que la page Surfline du spot affiche pour cette heure (heure de Guadeloupe pour les spots de Guadeloupe). Une valeur existante est remplacée. « FLAT » : laisse min et max vides ou mets 0. Le bouton ✎ d’une ligne du tableau préremplit ce formulaire.</p></div>`;
+  h+=`<h2>Tableau comparatif (${R.length} ligne${R.length>1?'s':''})</h2><div class="box"><table><tr><th>Jour</th><th>Heure</th><th>Spot</th><th>Prévu Surf Check<br>(au bord · période · vent)</th><th>Surfline</th><th>Observé sur place</th><th>Écart SC</th><th>Écart SL</th><th>Niveau</th></tr>`;
+  h+=R.map(o=>{const p=o.p,s=o.s;return `<tr><td>${dt(o.t)}</td><td>${hr(o.t)}</td><td><b>${esc(spn(o.region,o.spot))}</b></td>
+   <td class="sc">${p.hb!=null?f2(p.hb)+' m':'–'}${p.sp!=null?' · '+Math.round(p.sp)+' s':''}${p.ws!=null?' · '+Math.round(p.ws)+' nd '+(REL[p.rel]||''):''}${p.score&&p.score[1]!=null?' · note '+f1(p.score[1])+'/10':''}${p.src&&p.src!=='live'?' <span class="small">('+esc(p.src==='cache'?'hors ligne':'figé')+')</span>':''}</td>
+   <td class="slv">${s?(s.min!=null?f1(s.min)+'–'+f1(s.max)+' m':'')+(s.note?' '+esc(s.note):'')+(s.vent!=null?' · '+s.vent+' km/h':''):''} <button class="e" data-sl="${esc(o.k)}" title="Saisir ou corriger Surfline">✎</button>${s?` <button class="e" data-sldel="${esc(o.k)}" title="Effacer">×</button>`:''}</td>
+   <td class="w">${obsTxt(o)}</td><td class="${o.dsc==null?'':Math.abs(o.dsc)<0.15?'ok':o.dsc>0?'pos':'neg'}">${o.dsc==null?'–':sgn(o.dsc)}</td><td class="${o.dsl==null?'':Math.abs(o.dsl)<0.15?'ok':o.dsl>0?'pos':'neg'}">${o.dsl==null?'–':sgn(o.dsl)}</td><td>${o.d.lvl!=null?LV[o.d.lvl]||'':''}</td></tr>`}).join('');
+  h+=`</table><p class="small">« Prévu Surf Check » = ce que l’app affichait pour ce spot et cette heure au moment du relevé (taille au bord calculée par l’app, période de la houle, vent et note intermédiaire). Note « figé » ou « hors ligne » : le téléphone n’avait pas la prévision du jour.</p></div>`;
+  $('out').innerHTML=h}
+async function slSave(region,spot,t,data,del){const r=await fetch(URL0.replace(/\/$/,'')+'/sl',{method:'POST',headers:{'content-type':'application/json','x-admin-key':KEY},body:JSON.stringify(del?{region,spot,t,del:1}:{region,spot,t,data})});const j=await r.json();if(!j.ok)throw new Error(j.reason||r.status)}
+document.addEventListener('submit',async e=>{if(e.target.id!=='slf')return;e.preventDefault();const f=new FormData(e.target);const [region,spot]=f.get('sk').split('|');const h=String(+f.get('h')).padStart(2,'0');const t=f.get('d')+'T'+h+':00';
+  const num=k=>f.get(k)===''?null:+String(f.get(k)).replace(',','.');const data={min:num('min'),max:num('max'),note:String(f.get('note')||'').trim().toUpperCase().slice(0,30)||null,vent:num('vent')};
+  if(data.min!=null&&data.max==null)data.max=data.min;
+  try{await slSave(region,spot,t,data);$('msg').textContent='Surfline enregistré : '+spn(region,spot)+', '+dt(t)+' '+hr(t)+'.';await load()}catch(x){$('msg').textContent='Échec : '+x.message}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sl){const [g,s,t]=b.dataset.sl.split('|');const f=$('slf');f.sk.value=g+'|'+s;f.d.value=t.slice(0,10);f.h.value=+t.slice(11,13);const o=DATA.surfline.find(x=>x.region+'|'+x.spot+'|'+x.t===b.dataset.sl);const d=o?J(o.data):{};f.min.value=d.min??'';f.max.value=d.max??'';f.note.value=d.note??'';f.vent.value=d.vent??'';f.scrollIntoView({block:'center'});f.min.focus()}
+  if(b.dataset.sldel){const [g,s,t]=b.dataset.sldel.split('|');try{await slSave(g,s,t,null,true);await load()}catch(x){$('msg').textContent='Échec : '+x.message}}});
+['freg','fspot','fper','fkind'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='freg')spotOpts();draw()}));
+$('reload').onclick=load;$('keyok').onclick=()=>{KEY=$('key').value.trim();localStorage.setItem('sc_admin',KEY);load()};
+$('csv').onclick=()=>{if(!DATA)return;const R=rows();const H=['date','heure','region','spot','nom','type','prevu_bord_m','prevu_large_m','prevu_periode_s','prevu_dir_houle','prevu_vent_nd','prevu_dir_vent','prevu_vent_type','prevu_note_inter','prevu_source','surfline_min_m','surfline_max_m','surfline_note','surfline_vent_kmh','observe_taille','observe_m','observe_rapide','qualite','series','vent_ressenti','vent_sens','surface','monde','courant','commentaire','niveau','ecart_sc_m','ecart_sl_m','recu'];
+  const c=v=>v==null?'':typeof v==='number'?String(+v.toFixed(3)).replace('.',','):'"'+String(v).replace(/"/g,'""')+'"';
+  const L=R.map(o=>{const p=o.p,s=o.s||{},d=o.d;return [o.t.slice(0,10),o.t.slice(11,16),o.region,o.spot,spn(o.region,o.spot),o.kind,p.hb,p.hs,p.sp,p.sd,p.ws,p.wd,REL[p.rel]||p.rel,p.score?p.score[1]:null,p.src,s.min,s.max,s.note,s.vent,o.kind==='full'&&Z[d.z]?Z[d.z][0]:null,o.om,o.kind==='q'?QZ[d.z]:null,LAB.q[d.q],LAB.ry[d.ry],LAB.wf[d.wf],LAB.wdir[d.wdir],LAB.sf[d.sf],LAB.cr[d.cr],LAB.cu[d.cu],d.c,LV[d.lvl],o.dsc,o.dsl,o.recu].map(c).join(';')});
+  const blob=new Blob(['﻿'+H.join(';')+'\n'+L.join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='releves-surf-check-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+load();
+</script></body></html>
