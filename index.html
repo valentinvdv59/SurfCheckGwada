@@ -592,8 +592,8 @@ details.layer>summary h3{font-size:15px}
 .relc{display:flex;flex-wrap:wrap;gap:5px}.relc button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;min-height:30px}.relc button[aria-pressed=true]{background:var(--ink);color:var(--app);border-color:var(--ink)}
 .relm{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-top:6px}.relm input{width:90px}
 #relmsg{color:var(--no);font-weight:700}
-.relbox{padding:10px 12px}.relbox h3{font-size:15px;margin:0 0 6px}.relbox h3 small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
-.relmore{display:flex;align-items:baseline;gap:8px;width:100%;margin:8px 0 0;padding:9px 12px;border:0;border-radius:12px;background:var(--ink);color:var(--app);font:inherit;font-weight:800;font-size:14px;text-align:left;cursor:pointer}.relmore small{font-weight:600;font-size:12px;opacity:.8}
+.relbox{padding:6px 10px}.relbox>.obs{margin:0;flex-wrap:nowrap;gap:4px;white-space:nowrap}.relbox>.obs b{font-size:12.5px}.relbox>.obs .obsb{flex-wrap:nowrap;gap:4px}.relbox .obsb button{padding:3px 7px;min-height:28px;font-size:12px;white-space:nowrap}.obsd{font-size:12.5px;color:var(--mut)}@media(max-width:340px){.relbox>.obs{flex-wrap:wrap}}.relbox h3{font-size:15px;margin:0 0 6px}.relbox h3 small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.relmore{margin:0 0 0 auto;padding:4px 0;border:0;background:none;color:var(--sea);font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}.relmore small{font-weight:600;font-size:12px;opacity:.8}
 .relg{margin-top:6px}.relg>span{display:block;font-size:12.5px;font-weight:800;margin-bottom:3px}.relg>span small{font-weight:600;color:var(--mut);font-size:11.5px;margin-left:5px}.relbox .relc button{padding:4px 9px;min-height:28px;font-size:12.5px}.relbox .relm{margin-top:5px}
 #relc{margin-top:8px}.relbox .btn{margin-top:4px}
 </style>
@@ -1097,14 +1097,13 @@ function relBody(){const s=byId[RVS.spot]||SP[0],hmax=NOW.hr;const hrs=[];for(le
 function relView(){return `<div class="sheet" data-close="1"><div role="dialog" aria-label="Conditions réelles"><div class="shead"><i class="grab"></i><div class="xrow"><h2>Conditions réelles</h2><button class="xbtn" data-x="1" aria-label="Fermer" title="Fermer">×</button></div></div>${relBody()}</div></div>`}
 /* Bloc « Conditions réelles » ouvert directement sous le verdict du jour (demande de Valentin, 9 déc. 2026 : le formulaire complet, pas seulement plus petit / plus gros). */
 function relInline(s){const hr=Math.min(S.hr,NOW.hr),key=s.id+'|'+hr;if(!RVS.lock&&RVS.key!==key)relInit(s.id,hr);
-  const head='<h3>Conditions réelles <small>Tu es sur le spot ? Dis ce que tu vois, on corrige la prévision avec.</small></h3>';
-  if(RVS.open)return `<div class="box relbox" id="relbox">${head}${relBody()}<button class="link" data-relclose="1">Replier</button></div>`;
-  const t=tkey(0,hr),o=obsFind(s.id,t),more='<button class="relmore" data-relopen="1">Aller plus loin ›<small>taille, vent, marée, monde…</small></button>';let q;
-  if(o&&o.full)q=`<div class="obs done"><span>Relevé complet ${o.sent?'envoyé':'enregistré'} pour ${esc(HH(H0+hr))}. Merci !</span><button class="link" data-relopen="1">Modifier</button></div>`;
-  else if(!o)q='<div class="obs"><b>C’était comment ?</b><span class="obsb"><button data-obs="-1">Plus petit</button><button data-obs="0">Pareil</button><button data-obs="1">Plus gros</button></span></div>'+more;
-  else if(o.w==null)q='<div class="obs"><b>Et le vent ?</b><span class="obsb"><button data-obsw="0">OK</button><button data-obsw="1">Gênant</button></span></div>'+more;
-  else q='<div class="obs done"><span>Merci, noté : '+OBSZ[o.z]+', '+OBSW[o.w]+'.</span><button class="link" data-obsundo="1">Annuler</button></div>'+more;
-  return `<div class="box relbox" id="relbox">${head}${q}</div>`}
+  if(RVS.open)return `<div class="box relbox" id="relbox"><h3>Conditions réelles</h3>${relBody()}<button class="link" data-relclose="1">Replier</button></div>`;
+  const t=tkey(0,hr),o=obsFind(s.id,t),more='<button class="relmore" data-relopen="1">Détails ›</button>';let q;
+  if(o&&o.full)q=`<span class="obsd">Relevé ${o.sent?'envoyé':'enregistré'} pour ${esc(HH(H0+hr))}. Merci !</span><button class="relmore" data-relopen="1">Modifier</button>`;
+  else if(!o)q='<b>Sur place ?</b><span class="obsb"><button data-obs="-1">Plus petit</button><button data-obs="0">Pareil</button><button data-obs="1">Plus gros</button></span>'+more;
+  else if(o.w==null)q='<b>Et le vent ?</b><span class="obsb"><button data-obsw="0">OK</button><button data-obsw="1">Gênant</button></span>'+more;
+  else q='<span class="obsd">Noté : '+OBSZ[o.z]+', '+OBSW[o.w]+'.</span><button class="relmore" data-obsundo="1">Annuler</button>'+more;
+  return `<div class="box relbox" id="relbox"><div class="obs" title="Conditions réelles : dis ce que tu vois sur le spot">${q}</div></div>`}
 function obsBox(){const a=obsAll(),n=a.filter(o=>o.full).length,ns=a.filter(o=>o.sent).length;return '<div class="box"><h3>Mes retours</h3><p class="small">'+(a.length?a.length+' retour(s), dont '+n+' relevé(s) complet(s). '+ns+' envoyé(s) au serveur Surf Check pour corriger les prévisions.':'Sur le spot, touche « Conditions réelles » sous le verdict du jour.')+'</p><p class="small" id="relq">'+obsPending()+'</p>'+(a.length?'<button class="btn ghost" data-obscopy="1">Copier mes retours</button><p class="small" id="obsmsg"></p>':'')+'</div>'}
 /* Accord entre modèles météo (r.fb, calculé par engine.js) : rien n'est affiché quand ils sont d'accord ou que l'info manque. */
 function relLine(r){if(!r||!r.fb)return '';const t=r.fb===3?'À confirmer : les modèles météo divergent sur la houle et le vent à cette heure. Vérifie une webcam.':r.fb===1?'À confirmer : les modèles météo divergent sur la taille de la houle à cette heure. Vérifie une webcam.':'À confirmer : les modèles météo divergent sur la force du vent à cette heure. Vérifie une webcam.';return '<p class="relw">'+t+'</p>'}
