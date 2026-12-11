@@ -154,11 +154,11 @@ async function arome() {
 /* Vagues WW3 Guadeloupe 0,002° : on prend les variables dont le nom correspond, moyenne sur ±0,01° autour du point au large. */
 const WAVE_VARS = [
   ["hs", /^SIGNIFICANT_HEIGHT_OF_COMBINED_WIND_WAVES_AND_SWELL/, false, r2],
-  ["tp", /PEAK_PERIOD|PERIOD_OF_PEAK/, false, r1],
-  ["dir", /^MEAN_DIRECTION_OF_(COMBINED_)?WIND_WAVES_AND_SWELL|^MEAN_WAVE_DIRECTION/, true, Math.round],
-  ["sh", /^SIGNIFICANT_HEIGHT_OF_(PRIMARY_|TOTAL_)?SWELL/, false, r2],
-  ["sp", /(MEAN_)?PERIOD_OF_(PRIMARY_|TOTAL_)?SWELL/, false, r1],
-  ["sd", /DIRECTION_OF_(PRIMARY_|TOTAL_)?SWELL/, true, Math.round],
+  ["tp", /^TOTAL_PEAK_WAVE_PERIOD|PEAK_PERIOD|PERIOD_OF_PEAK/, false, r1],
+  ["dir", /^(MEAN_)?DIRECTION_OF_(COMBINED_)?WIND_WAVES_AND_SWELL|^MEAN_WAVE_DIRECTION/, true, Math.round],
+  ["sh", /^SIGNIFICANT_HEIGHT_OF_(THE_)?(PRIMARY_|TOTAL_)?SWELL/, false, r2],
+  ["sp", /^PEAK_PRIMARY_SWELL_PERIOD|(MEAN_)?PERIOD_OF_(THE_)?(PRIMARY_|TOTAL_)?SWELL/, false, r1],
+  ["sd", /^MEAN_DIRECTION_OF_(THE_)?(PRIMARY_|TOTAL_)?SWELL/, true, Math.round],
   ["ww", /^SIGNIFICANT_HEIGHT_OF_WIND_WAVES/, false, r2],
 ];
 async function waves() {
