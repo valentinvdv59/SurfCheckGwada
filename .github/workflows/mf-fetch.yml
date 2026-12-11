@@ -1,0 +1,47 @@
+# À copier dans le dépôt PUBLIC SurfCheckGwada : .github/workflows/mf-fetch.yml (avec mf/mf_fetch.mjs et mf/tiff.mjs).
+# Récupère les prévisions Météo-France (AROME Antilles + vagues WW3 Guadeloupe 200 m) toutes les 6 h, dont la houle
+# au pied de chaque spot (points calculés sur les fonds Litto3D), et les publie dans la branche mf-data (gwada.json).
+# L'app les lit sur https://raw.githubusercontent.com/valentinvdv59/SurfCheckGwada/mf-data/gwada.json
+# Les spots et les points de lecture viennent du site publié (branche gh-pages : regions/gwada.json et regions/gwada.fonds.json).
+# Clé : secret du dépôt MF_APIKEY (Settings > Secrets and variables > Actions). Elle n'apparaît dans aucun fichier.
+name: Météo-France
+on:
+  schedule:
+    - cron: "30 4,10,16,22 * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "Nombre d'échéances (1 à 48)"
+        default: "48"
+permissions:
+  contents: write
+concurrency:
+  group: mf-fetch
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Récupérer les données
+        env:
+          MF_APIKEY: ${{ secrets.MF_APIKEY }}
+        run: node mf/mf_fetch.mjs site/regions/gwada.json out/gwada.json "${{ github.event.inputs.hours || '48' }}" site/regions/gwada.fonds.json
+      - name: Publier dans la branche mf-data
+        run: |
+          cd out
+          git init -q -b mf-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gwada.json
+          git commit -q -m "Données Météo-France $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mf-data
+          ls -l gwada.json
