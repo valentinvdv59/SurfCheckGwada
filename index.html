@@ -445,6 +445,7 @@ details.layer{margin-top:8px;border-radius:14px}details.layer>summary{padding:9p
 /* fiche spot repliable (maquette validée le 3 déc. 2026) */
 .lead .lr{display:flex;align-items:center;gap:6px;flex:none}.lead small .link{font-size:inherit;padding:0;margin:0;vertical-align:baseline}
 .tiles.top{margin-top:6px}.h2l{margin:4px 0 0}
+.sw2{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 10px 6px}.s2h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:8px}.s2h b{font-size:14px;white-space:nowrap}.s2h small{font-size:11px;color:var(--mut)}.s2r{display:grid;grid-template-columns:26px 52px 34px 1fr auto;align-items:center;gap:6px;font-size:13px;padding:3px 0;border-top:1px solid var(--line)}.s2r:first-of-type{border-top:0}.s2k{font-style:normal;font-weight:800;font-size:11px;color:#fff;background:#0C6B7C;border-radius:6px;text-align:center;padding:1px 0}.s2r+.s2r .s2k{background:#0F8FA3}.s2d{display:flex;align-items:center;gap:3px;min-width:0;line-height:1.2}.s2d svg{width:13px;height:13px;flex:none}.s2w{font-size:11px;color:var(--mut);white-space:nowrap}.s2n{font-size:11px;color:var(--mut);margin:3px 0 0}
 .cmp .cwrap .zbtn{position:absolute;top:6px;left:6px;right:6px;margin:0;flex-wrap:nowrap;gap:5px}
 .cmp .cwrap .vseg{flex:1 1 auto;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .cmp .cwrap .zbtn small{display:none}
@@ -914,6 +915,12 @@ function ev(r,s){const L=P.L,[mn,lo,hi,mx]=rangeOf(L,s),h=r.hb,p=r.sp??0,ws=r.ws
   const en=L===0?(e<300?'go':e<1000?'mid':'no'):L===1?(e<100?'mid':e<600?'go':e<1500?'mid':'no'):L===2?(e<100?'mid':e<1000?'go':e<3000?'mid':'no'):(e<100?'no':e<300?'mid':e<3000?'go':'mid');
   const rain=(r.pp??0)>=60?'mid':'go';return {size,per,ang,wind,gust,en,rain}}
 const TW={go:'bon',mid:'moyen',no:'ça coince',neutral:''};
+/* 2 houles : affichées dès H2MIN (seuil choisi par l'app, le même que le schéma et la carte) */
+const H2MIN=0.2;const two=r=>r&&r.h2!=null&&r.h2>=H2MIN&&r.d2!=null;
+function swells2(r){if(!two(r))return '';const pw=p=>p==null?'':p>=10?'longue':p>=7.5?'moyenne':'courte';
+  const ar=d=>`<svg viewBox="0 0 24 24" style="transform:rotate(${d}deg)" aria-hidden="true"><path d="M12 3v17M6 14l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ln=(k,h,p,d)=>`<div class="s2r"><i class="s2k">${k}</i><b>${H(h)}</b><b>${fmt(p,0)} s</b><span class="s2d">${ar(d)}${esc(DIRL(d))}</span><span class="s2w">${pw(p)}</span></div>`;
+  return `<div class="sw2"><div class="s2h"><b>2 houles en même temps</b><small>au large · Météo‑France</small></div>${ln('H1',r.sw??r.hs,r.sp,r.sd)}${ln('H2',r.h2,r.p2,r.d2)}<p class="s2n">Les deux comptent dans la taille au bord. H2 affichée dès ${H(H2MIN)} (seuil de l’app).</p></div>`}
 function tiles(r,s){const E=ev(r,s),L=P.L,[mn,lo,hi,mx]=rangeOf(L,s),h=r.hb??0,p=r.sp??0,e=r.ek??0,u=r.uv??0;
   const arr=d=>d==null?'':`<svg class="bar" viewBox="0 0 24 24" style="transform:rotate(${d}deg)" aria-hidden="true"><path d="M12 3v17M6 14l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const tag=(c,t)=>t?`<i class="btag ${c}">${t}</i>`:'';
@@ -932,9 +939,10 @@ function tiles(r,s){const E=ev(r,s),L=P.L,[mn,lo,hi,mx]=rangeOf(L,s),h=r.hb??0,p
   const tenue=r.sst==null?'':r.sst>=26?'Short et lycra':r.sst>=22?'Combi 2 mm':r.sst>=18?'Combi 3/2':'Combi 4/3 ou plus';
   const uw=u<3?'faible':u<6?'modéré':u<8?'élevé':u<11?'très élevé':'extrême';
   return B('Vagues au bord',E.size,fmt(h),P.hu==='ft'?'':'m',`Au large ${H(r.hs)}`,tag(E.size,sz),'Ce qui casse vraiment ici. Pour débuter, l’idéal c’est '+fmt(lo,2)+(EN?' to ':' à ')+fmt(hi,2)+' m.',gauge).replace(`>${fmt(h)}<small>m`,P.hu==='ft'?`>${H(h)}<small>`:`>${fmt(h)}<small>m`)
-   +B('Période',E.per,fmt(p,0),'s',ps,tag(E.per,pw),'Le temps entre deux vagues. Plus c’est long, plus ça pousse. Sous 7 s, c’est mou.')
-   +B('Houle',E.ang,(r.sd==null?'–':card(r.sd))+arr(r.sd),'',r.sd==null?'':'Vient '+DIRL(r.sd),tag(E.ang,aw),'D’où arrivent les vagues. De face, elles gardent leur taille ; de biais, elles en perdent.')
+   +B(two(r)?'Période H1':'Période',E.per,fmt(p,0),'s',ps,tag(E.per,pw),'Le temps entre deux vagues. Plus c’est long, plus ça pousse. Sous 7 s, c’est mou.')
+   +B(two(r)?'Houle H1':'Houle',E.ang,(r.sd==null?'–':card(r.sd))+arr(r.sd),'',r.sd==null?'':'Vient '+DIRL(r.sd),tag(E.ang,aw),'D’où arrivent les vagues. De face, elles gardent leur taille ; de biais, elles en perdent.')
    +B('Vent',E.gust,Wn(r.ws)+arr(r.wd),WU(),`Rafales ${Wn(r.gu)} · ${card(r.wd)}`,tag(E.gust,ww),'L’idéal : presque pas de vent, ou un vent qui vient de la terre. Venu de la mer, il abîme les vagues.')
+   +swells2(r)
    +B('Énergie',E.en,Math.round(e),'kJ','Force des vagues au pic',tag(E.en,engOf(e)),'Taille et période réunies. Sous 300 kJ, c’est doux pour apprendre.')
    +(r.lvl!=null?B('Marée','neutral',(r.lvl>=0?'+':'')+fmt(r.lvl,2),'m',rise,tt,'La hauteur de l’eau. Au dessus du corail, marée basse veut dire moins d’eau sous toi.'):'')
    +B('Eau','neutral',fmt(r.sst,0),'°C',tenue,'','Juste pour choisir ta tenue.')
@@ -1118,7 +1126,7 @@ function verdictView(){
   h+=`<div class="verd ${cls(v)}" id="verd">${wv}<div class="vt"><div class="vl"><div class="w">${WORD(v)}</div><div class="sp">${esc(s.name)}<small>${esc(s.zone)}</small></div></div><div class="ring" aria-label="${fmt(v)}/10"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="rb" cx="38" cy="38" r="32"/><circle class="rf" cx="38" cy="38" r="32" stroke-dasharray="${(Math.max(0.15,v)/10*201.06).toFixed(1)} 201.06"/></svg><b>${fmt(v)}<small>/10</small></b></div></div><div class="tx">${esc(When(S.day,S.hr))}. ${esc(sentence(r,v,s))}</div><div class="sw"><span>‹ avant</span><span>glisse pour changer d’heure</span><span>après ›</span></div></div><p class="disc">La note est une indication, pas une garantie de sécurité.</p>`;h+=relLine(r);h+=obsRow(s,r);
   if(bw&&!(bw.d===S.day&&bw.h===S.hr&&bw.s.id===s.id)&&bw.v>v+0.3)h+=`<button class="best" data-jump="${bw.d},${bw.h},${bw.s.id}"><span class="pill" style="background:${col(bw.v)}">${fmt(bw.v)}</span><span>Meilleur créneau de la semaine${bwAll?' (hors favoris)':''} : <b>${esc(When(bw.d,bw.h))}, ${esc(bw.s.name)}</b></span></button>`;
   h+=`<button class="freeb" data-free="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>J’ai 2 h, où je vais ?</button>`;
-  h+=`<div class="tiles top">${tiles(r,s)}</div>${r.h2?`<p class="hint h2l">Houle secondaire : ${H(r.h2)} · ${fmt(r.p2,0)} s · ${card(r.d2)}</p>`:''}`;
+  h+=`<div class="tiles top">${tiles(r,s)}</div>`;
   h+=`<div class="warn sm"><b>Attention :</b> ${esc(s.danger)}</div>`;
   h+=spotBlock(s,r);
   const F=(k,t,sm,body)=>`<details class="layer fold" data-f="${k}"${OPENF.has(k)?' open':''}><summary>${t}<span>${sm}</span></summary><div class="lb">${body}</div></details>`;
