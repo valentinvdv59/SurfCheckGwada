@@ -445,7 +445,7 @@ details.layer{margin-top:8px;border-radius:14px}details.layer>summary{padding:9p
 /* fiche spot repliable (maquette validée le 3 déc. 2026) */
 .lead .lr{display:flex;align-items:center;gap:6px;flex:none}.lead small .link{font-size:inherit;padding:0;margin:0;vertical-align:baseline}
 .tiles.top{margin-top:6px}.h2l{margin:4px 0 0}
-.sw2{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 10px 6px}.s2h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:8px}.s2h b{font-size:14px;white-space:nowrap}.s2h small{font-size:11px;color:var(--mut)}.s2r{display:grid;grid-template-columns:26px 52px 34px 1fr auto;align-items:center;gap:6px;font-size:13px;padding:3px 0;border-top:1px solid var(--line)}.s2r:first-of-type{border-top:0}.s2k{font-style:normal;font-weight:800;font-size:11px;color:#fff;background:#0C6B7C;border-radius:6px;text-align:center;padding:1px 0}.s2r+.s2r .s2k{background:#0F8FA3}.s2d{display:flex;align-items:center;gap:3px;min-width:0;line-height:1.2}.s2d svg{width:13px;height:13px;flex:none}.s2w{font-size:11px;color:var(--mut);white-space:nowrap}.s2n{font-size:11px;color:var(--mut);margin:3px 0 0}
+.brk .bs .s2l{display:flex;align-items:center;gap:4px;white-space:nowrap}.s2k{font-style:normal;font-weight:800;font-size:10px;color:#fff;background:#0C6B7C;border-radius:5px;padding:0 4px;line-height:15px}.s2k.k2{background:#0F8FA3}.brk .bs .s2n{display:block;font-size:10.5px;margin-top:1px}.brk .bv .bv2{font-size:.7em;display:inline-flex;align-items:center;white-space:nowrap}.brk .bv .h2p{margin:0 3px;font-size:.8em}
 .cmp .cwrap .zbtn{position:absolute;top:6px;left:6px;right:6px;margin:0;flex-wrap:nowrap;gap:5px}
 .cmp .cwrap .vseg{flex:1 1 auto;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .cmp .cwrap .zbtn small{display:none}
@@ -917,10 +917,8 @@ function ev(r,s){const L=P.L,[mn,lo,hi,mx]=rangeOf(L,s),h=r.hb,p=r.sp??0,ws=r.ws
 const TW={go:'good',mid:'moderate',no:'not good',neutral:''};
 /* 2 houles : affichées dès H2MIN (seuil choisi par l'app, le même que le schéma et la carte) */
 const H2MIN=0.2;const two=r=>r&&r.h2!=null&&r.h2>=H2MIN&&r.d2!=null;
-function swells2(r){if(!two(r))return '';const pw=p=>p==null?'':p>=10?'long':p>=7.5?'medium':'short';
-  const ar=d=>`<svg viewBox="0 0 24 24" style="transform:rotate(${d}deg)" aria-hidden="true"><path d="M12 3v17M6 14l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const ln=(k,h,p,d)=>`<div class="s2r"><i class="s2k">${k}</i><b>${H(h)}</b><b>${fmt(p,0)} s</b><span class="s2d">${ar(d)}${esc(DIRL(d))}</span><span class="s2w">${pw(p)}</span></div>`;
-  return `<div class="sw2"><div class="s2h"><b>2 swells at once</b><small>offshore · Météo‑France</small></div>${ln('H1',r.sw??r.hs,r.sp,r.sd)}${ln('H2',r.h2,r.p2,r.d2)}<p class="s2n">Both count in the size at the shore. H2 shown from ${H(H2MIN)} (app threshold).</p></div>`}
+function sw2Lines(r){const l=(k,h,p,d)=>`<span class="s2l"><i class="s2k${k==='H2'?' k2':''}">${k}</i>${H(h)} · ${fmt(p,0)} s · ${card(d)}</span>`;
+  return l('H1',r.sw??r.hs,r.sp,r.sd)+l('H2',r.h2,r.p2,r.d2)+`<span class="s2n">Météo‑France, offshore. H2 from ${H(H2MIN)} (app threshold)</span>`}
 function tiles(r,s){const E=ev(r,s),L=P.L,[mn,lo,hi,mx]=rangeOf(L,s),h=r.hb??0,p=r.sp??0,e=r.ek??0,u=r.uv??0;
   const arr=d=>d==null?'':`<svg class="bar" viewBox="0 0 24 24" style="transform:rotate(${d}deg)" aria-hidden="true"><path d="M12 3v17M6 14l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const tag=(c,t)=>t?`<i class="btag ${c}">${t}</i>`:'';
@@ -940,9 +938,8 @@ function tiles(r,s){const E=ev(r,s),L=P.L,[mn,lo,hi,mx]=rangeOf(L,s),h=r.hb??0,p
   const uw=u<3?'low':u<6?'moderate':u<8?'high':u<11?'very high':'extreme';
   return B('Waves at the shore',E.size,fmt(h),P.hu==='ft'?'':'m',`Offshore ${H(r.hs)}`,tag(E.size,sz),'What actually breaks here. For a beginner, the ideal is '+fmt(lo,2)+(EN?' to ':' at ')+fmt(hi,2)+' m.',gauge).replace(`>${fmt(h)}<small>m`,P.hu==='ft'?`>${H(h)}<small>`:`>${fmt(h)}<small>m`)
    +B(two(r)?'Period H1':'Period',E.per,fmt(p,0),'s',ps,tag(E.per,pw),'The time between two waves. The longer, the harder it pushes. Under 7 s it’s weak.')
-   +B(two(r)?'Swell H1':'Swell',E.ang,(r.sd==null?'–':card(r.sd))+arr(r.sd),'',r.sd==null?'':'Comes '+DIRL(r.sd),tag(E.ang,aw),'Where the waves come from. Head on, they keep their size; at an angle, they lose some.')
+   +(two(r)?B('2 swells',E.ang,'<span class="bv2">'+card(r.sd)+arr(r.sd)+'<small class="h2p">+</small>'+card(r.d2)+arr(r.d2)+'</span>','',sw2Lines(r),tag(E.ang,aw),'Two swells arrive at once. Both count in the size at the shore. H1 decides whether it is well aimed.'):B('Swell',E.ang,(r.sd==null?'–':card(r.sd))+arr(r.sd),'',r.sd==null?'':'Comes '+DIRL(r.sd),tag(E.ang,aw),'Where the waves come from. Head on, they keep their size; at an angle, they lose some.'))
    +B('Wind',E.gust,Wn(r.ws)+arr(r.wd),WU(),`Gusts ${Wn(r.gu)} · ${card(r.wd)}`,tag(E.gust,ww),'Ideal: almost no wind, or wind coming from the land. Coming from the sea, it spoils the waves.')
-   +swells2(r)
    +B('Energy',E.en,Math.round(e),'kJ','Wave power at the peak',tag(E.en,engOf(e)),'Size and period combined. Under 300 kJ it’s gentle for learning.')
    +(r.lvl!=null?B('Tide','neutral',(r.lvl>=0?'+':'')+fmt(r.lvl,2),'m',rise,tt,'The water level. Over coral, low tide means less water under you.'):'')
    +B('Water','neutral',fmt(r.sst,0),'°C',tenue,'','Just to choose what to wear.')

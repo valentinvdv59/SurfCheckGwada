@@ -1,6 +1,6 @@
 /* Surf Check service worker : l'app s'ouvre même sans réseau. La météo n'est jamais mise en cache ici
    (engine.js garde le dernier chargement dans le téléphone). */
-const V="sc-202612111410";
+const V="sc-202612111445";
 const SHELL=["./","en.html","manifest.webmanifest","assets/icon-192.png","assets/icon-512.png","assets/icon-180.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
