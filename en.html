@@ -609,6 +609,17 @@ details.layer>summary h3{font-size:15px}
 @media (prefers-reduced-motion:reduce){.lvchip.lvx::after,.lvchip.lv3::before{animation:none}}
 .lvd{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .lvtag{border:0;color:#fff;font:inherit;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;cursor:pointer}
+.vwhen{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:800;color:#ffd27a;margin:-2px 0 2px;position:relative}.vwhen small{font-weight:600;color:rgba(242,250,251,.75);font-size:12px}
+.vwhen.vlive{color:#7cf0b8}.vwhen.vlive i{width:8px;height:8px;border-radius:50%;background:#7cf0b8;box-shadow:0 0 0 3px rgba(124,240,184,.25)}
+.vwhen .vnow{margin-left:auto;border:0;background:rgba(255,255,255,.14);color:#f2fafb;font:inherit;font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;cursor:pointer}
+.bests{display:grid;gap:4px;margin:6px 0 8px}
+.bst{display:flex;align-items:center;gap:7px;width:100%;border:1px solid color-mix(in srgb,var(--sea) 22%,transparent);background:linear-gradient(90deg,var(--seabg),var(--card) 70%);border-radius:11px;padding:4px 9px 4px 5px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;font-size:13px}
+.bst .pill{min-width:34px;height:23px;font-size:12.5px;color:#fff}.bst .bl{flex:none;font-size:12px;color:var(--sea);font-weight:800}
+.bst .bw{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}.bst .bw b{font-weight:800}
+.bst.on{border:2px solid var(--sea);padding:3px 8px 3px 4px}
+@media(max-width:380px){.bst{font-size:11.5px;gap:5px;padding:4px 7px 4px 4px}.bst .bl{font-size:10.5px}.bst .pill{min-width:30px;font-size:11.5px}}
+.gd{margin:0;padding-left:16px;font-size:13px;line-height:1.4}.gd li{margin:3px 0}
+.qz{gap:3px}.qz button{padding:1px 2px;font-size:9px;border-radius:7px;gap:0;line-height:1.1}.qz svg{width:9px;height:12px}
 </style>
 
 <div class="app" id="app">
@@ -892,6 +903,15 @@ const bestAt=(day,hr)=>rank(day,hr)[0]||null;
 function bestWeek(all){let b=null;const pool=all?SP.filter(s=>P.L===3||okLevel(s)):null;for(let d=0;d<DATES.length;d++)for(let h=0;h<NH;h++){if(isPast(d,h))continue;const x=all?pool.map(s=>({s,v:SC(s.id,d,h,P.L)})).filter(y=>y.v!=null).sort((a,c)=>c.v-a.v)[0]:bestAt(d,h);if(x&&(!b||x.v>b.v+0.05))b={...x,d,h}}return b}
 function bestDay(d){let b=null;for(let h=0;h<NH;h++){if(isPast(d,h))continue;const x=bestAt(d,h);if(x&&(!b||x.v>b.v+0.05))b={...x,h}}if(!b)return null;
   let a=b.h,e=b.h;const v=h=>isPast(d,h)?null:SC(b.s.id,d,h,P.L);while(a>0&&v(a-1)!=null&&v(a-1)>=b.v-1)a--;while(e<NH-1&&v(e+1)!=null&&v(e+1)>=b.v-1)e++;return {...b,a,e}}
+/* Jour et heure exacts du verdict, toujours visibles (14 déc. 2026) : « Maintenant » ou la date complète + dans combien de temps. */
+function vWhen(){const isNow=!stale&&S.day===NOW.day&&S.hr===NOW.hr;if(isNow)return `<div class="vwhen vlive"><i></i>Now · ${HH(H0+S.hr)}</div>`;
+  const j=JOURS[dow(S.day)],dd=dayAhead(S.day),dh=dd===0?S.hr-NOW.hr:null;
+  const rel=stale?'':EN?(dd===0?(dh>0?`in ${dh} h`:`${-dh} h ago`):dd===1?'tomorrow':`in ${dd} days`):(dd===0?(dh>0?`dans ${dh} h`:`il y a ${-dh} h`):dd===1?'tomorrow':`dans ${dd} days`);
+  return `<div class="vwhen">${esc(innerWidth<380?JC[dow(S.day)]:j[0].toUpperCase()+j.slice(1))} ${dnum(S.day)} ${MOIS[+DATES[S.day].slice(5,7)-1]} · ${HH(H0+S.hr)}${rel?` <small>· ${esc(rel)}</small>`:''}</div>`}
+const SCG=(id,d,h)=>{let m=null;for(let L=0;L<4;L++){const v=SC(id,d,h,L);if(v!=null&&(m==null||v>m))m=v}return m};
+function bestWeekAll(){let b=null;for(let d=0;d<DATES.length;d++)for(let h=0;h<NH;h++){if(isPast(d,h))continue;for(const s of SP){const v=SCG(s.id,d,h);if(v!=null&&(!b||v>b.v+0.05))b={s,v,d,h}}}return b}
+function bestSoon(all){let d=NOW.day,hs=[];for(let h=NOW.hr;h<NH&&hs.length<3;h++)if(!isPast(d,h))hs.push(h);if(!hs.length&&d+1<DATES.length){d++;hs=[0,1,2]}
+  let b=null;for(const h of hs)for(const s of SP){const v=all?SCG(s.id,d,h):SC(s.id,d,h,P.L);if(v!=null&&(!b||v>b.v+0.05))b={s,v,d,h}}return b}
 function windows(){const out=[];for(const s of scope()){for(let d=0;d<DATES.length;d++){let cur=null;for(let h=0;h<NH;h++){const v=isPast(d,h)?null:SC(s.id,d,h,P.L);if(v!=null&&v>=6.5){if(cur){cur.e=h;cur.sum+=v;cur.max=Math.max(cur.max,v)}else cur={s,d,a:h,e:h,sum:v,max:v}}else if(cur){out.push(cur);cur=null}}if(cur)out.push(cur)}}
   out.forEach(w=>{w.n=w.e-w.a+1;w.avg=w.sum/w.n;w.rank=w.avg*Math.sqrt(Math.min(w.n,4))});
   const seen=new Set();return out.sort((a,b)=>b.rank-a.rank).filter(w=>{const k=w.s.id+w.d;if(seen.has(k))return false;seen.add(k);return true}).slice(0,6).sort((a,b)=>a.d-b.d||a.a-b.a)}
@@ -1064,6 +1084,8 @@ function glossify(root){if(P.L!==0||!root)return;const seen=new Set();const tw=d
   for(const n of ns){const pe=n.parentElement;if(!pe||pe.closest('button,a,svg,.gl,.glp,input,.verd .w,h2,.tabs,.lex'))continue;const m=GLRX.exec(n.nodeValue);if(!m)continue;const g=glOf(m[1]);if(!g||seen.has(g.k))continue;seen.add(g.k);
     const a=n.splitText(m.index);a.splitText(m[1].length);const sp=document.createElement('span');sp.className='gl';sp.dataset.gl=g.k;sp.setAttribute('role','button');sp.tabIndex=0;sp.textContent=a.nodeValue;a.replaceWith(sp)}}
 function glPop(){const g=GL.find(x=>x.k===S.gl);if(!g)return '';return `<div class="glp" data-glclose="1"><div role="dialog" aria-label="${esc(g.t)}"><i class="grab"></i><div class="xrow"><b>${esc(g.t)}</b><button class="xbtn" data-x="1" aria-label="Close" title="Close">×</button></div><p>${esc(g.d)}</p><div class="glb"><button class="link" data-lex="1">Full glossary</button><button class="btn" data-glclose="1">Got it</button></div></div></div>`}
+/* Mode d’emploi (14 déc. 2026, Valentin) : les phrases d’avertissement sortent du verdict et viennent ici. */
+function guideBox(){return `<div class="box" id="guide"><h3>How it works</h3><ul class="gd"><li><b>The score out of 10</b> is a guide computed from forecasts, not a safety guarantee. Always look at the sea before you go.</li><li><b>When weather models disagree</b> on swell or wind, the forecast is less certain: open “Other forecasts” under the verdict to compare, and check a webcam.</li><li><b>For you · 2 h</b>: the best spot for your level, now or in the next 2 hours. <b>Best of all</b>: the best for everyone, in the next 2 hours or over the week.</li><li><b>At the top of the verdict</b>: the exact day and time you are looking at. “↺ Now” takes you back to the current time.</li></ul></div>`}
 function lexBox(){return `<div class="box lex" id="lex"><h3>Glossary</h3><p class="small">Surf words, explained simply.${P.L===0?' In the app they have a dotted underline: tap them to see what they mean.':''}</p>${GL.map(g=>`<details><summary>${esc(g.t)}</summary><p>${esc(g.d)}</p></details>`).join('')}</div>`}
 /* Retours des surfeurs (« C'était comment ? ») : gardés dans le téléphone (sc_obs) ET envoyés au serveur des relevés (SC_CONFIG.obsUrl, worker/releves.js).
    Relevé complet (8 déc. 2026, bêta) : feuille « Relevé sur place » (S.sheet='__rel'). Envois en file d'attente (sc_obsq) : sans réseau, ils partent plus tard. */
@@ -1146,12 +1168,15 @@ function verdictView(){
   let h=(D.src!=='live'?`<div class="srcb">${srcWhy()} ${D.src==='cache'?'You’re seeing the last forecast received, from ':'You’re seeing a frozen forecast shipped with the app, from '}${esc(D.generated)}.</div>`:'');
   h+=farNote();
   h+=spotStrip(s.id);
+  h+='\u0000BL';
   h+=`<div class="lead"><div><h2>${c.pinned?'Your spot':'The best for you'}</h2><small>${c.pinned?'Picked by you':P.scope==='favs'?'Among your favourites':RW('sur')} · ${c.pinned?'<button class="link" data-unpin="1">↺ The best</button>':`<button class="link" data-scope="1">${P.scope==='favs'?RW('toute'):'My favourites'}</button>${P.scope==='favs'?' · <button class="link" data-favedit="1">Edit</button>':''}`}</small></div><div class="lr">${spotNav()}</div></div>`;
-  /* « Où c’est bon aujourd’hui ? » (11 déc. 2026) : la ligne sous le verdict donne d’abord le meilleur créneau du jour choisi (même classement que le verdict : ton niveau, tes réglages), sinon celui de la semaine comme avant. */
-  const bt=bestDay(S.day);
-  let BL='';if(bt&&bt.v>v+0.3)BL=`<button class="best" data-jump="${S.day},${bt.h},${bt.s.id}"><span class="pill" style="background:${col(bt.v)}">${fmt(bt.v)}</span><span>Best of all: <b><span style="white-space:nowrap">${S.day===NOW.day&&!stale?'':esc(dayName(S.day))+' '}${bt.a===bt.e?HH(H0+bt.h):HH(H0+bt.a)+' → '+HH(H0+bt.e)}</span>, ${esc(bt.s.name)}</b> <small>${esc(bt.s.zone)}</small></span></button>`;
-  else if(bw&&!(bw.d===S.day&&bw.h===S.hr&&bw.s.id===s.id)&&bw.v>v+0.3)BL=`<button class="best" data-jump="${bw.d},${bw.h},${bw.s.id}"><span class="pill" style="background:${col(bw.v)}">${fmt(bw.v)}</span><span>Best slot of the week${bwAll?' (outside favourites)':''}: <b>${esc(When(bw.d,bw.h))}, ${esc(bw.s.name)}</b></span></button>`;
-  h+=`<div class="verd ${cls(v)}" id="verd">${wv}<div class="vt"><div class="vl"><div class="w">${WORD(v)}</div><div class="sp">${esc(s.name)}<small>${esc(s.zone)}</small></div></div><div class="ring" aria-label="${fmt(v)}/10"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="rb" cx="38" cy="38" r="32"/><circle class="rf" cx="38" cy="38" r="32" stroke-dasharray="${(Math.max(0.15,v)/10*201.06).toFixed(1)} 201.06"/></svg><b>${fmt(v)}<small>/10</small></b></div></div><div class="tx">${esc(When(S.day,S.hr))}. ${esc(sentence(r,v,s))}</div><div class="sw"><span>‹ earlier</span><span>swipe to change the hour</span><span>later ›</span></div></div>${BL}<p class="disc">The score is a guide, not a safety guarantee.</p>`;h+=relLine(r);h+=obsRow(s,r);
+  /* 3 raccourcis toujours affichés sous le verdict (14 déc. 2026, Valentin) :
+     Pour toi · 2 h = meilleur spot pour TON niveau maintenant ou dans les 2 h (tous les spots) ;
+     Best of all · 2 h et Best of all · semaine = pour tout le monde (note du niveau le mieux servi par le spot, sans filtre). */
+  const bx=[['For you · 2 h',bestSoon(false)],['Best of all · 2 h',bestSoon(true)],['Best of all · week',bestWeekAll()]].filter(x=>x[1]);
+  const BL=bx.length?`<div class="bests">${bx.map(([t,b])=>{const on=S.day===b.d&&S.hr===b.h&&s.id===b.s.id;const tm=b.d===NOW.day&&!stale?(b.h===NOW.hr?'now':HH(H0+b.h)):(innerWidth<380?JC[dow(b.d)]+' '+dnum(b.d):When(b.d,0).replace(/ .*$/,'')+' '+dnum(b.d))+' · '+HH(H0+b.h);
+    return `<button class="bst${on?' on':''}" data-jump="${b.d},${b.h},${b.s.id}"><span class="pill" style="background:${col(b.v)}">${fmt(b.v)}</span><b class="bl">${esc(t)}</b><span class="bw"><b>${esc(tm)}</b> ${esc(b.s.name)}</span></button>`}).join('')}</div>`:'';
+  h+=`<div class="verd ${cls(v)}" id="verd">${wv}${vWhen()}<div class="vt"><div class="vl"><div class="w">${WORD(v)}</div><div class="sp">${esc(s.name)}<small>${esc(s.zone)}</small></div></div><div class="ring" aria-label="${fmt(v)}/10"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="rb" cx="38" cy="38" r="32"/><circle class="rf" cx="38" cy="38" r="32" stroke-dasharray="${(Math.max(0.15,v)/10*201.06).toFixed(1)} 201.06"/></svg><b>${fmt(v)}<small>/10</small></b></div></div><div class="tx">${esc(When(S.day,S.hr))}. ${esc(sentence(r,v,s))}</div><div class="sw"><span>‹ earlier</span><span>swipe to change the hour</span><span>later ›</span></div></div>`;h+=obsRow(s,r);
   h+=`<button class="freeb" data-free="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Got 2 hours? Where to go</button>`;
   h+=`<div class="tiles top">${tiles(r,s)}</div>`;
   h+=`<div class="warn sm"><b>Careful:</b> ${esc(s.danger)}${fondDanger(s)?(/[.!]\s*$/.test(s.danger||'')?' ':'. ')+esc(fondDanger(s)):''}</div>`;
@@ -1173,6 +1198,7 @@ function verdictView(){
   h+=F('links',`<h3>Links, webcams, Insta</h3>`,'forecasts, local accounts',liveRow(s)+linksBlock(s));
   const ph=photosOf(s.id);if(ph.length)h+=F('photos',`<h3>Spot photos</h3>`,`${ph.length} photo${ph.length>1?'s':''}`,photosBlock(s,true));
   if(L===0)h+=`<p class="glhint glfoot"><span class="gl0">Underlined words</span>: tap them for the meaning.</p>`;
+  h=h.replace('\u0000BL',BL);
   return h}
 /* ---------- le fond relevé (Litto3D, Shom et IGN) : regions/<id>.fonds.json, fait par tools/fonds-marins/fonds_app.py ---------- */
 let FONDS=null;const fondOf=id=>{if(FONDS===null){FONDS={};try{const t=document.getElementById('pfonds').textContent;if(t.length>10)FONDS=JSON.parse(t).spots||{}}catch(e){}}return FONDS[id]||null};
@@ -1505,6 +1531,7 @@ function meView(){
   h+=`<div class="box"><h3>Alerts</h3><div class="frow"><span>Tell me when it’s good for me</span><div class="seg" data-set="alert"><button data-v="1" aria-pressed="${P.alert}">Yes</button><button data-v="0" aria-pressed="${!P.alert}">No</button></div></div>${P.alert?`<div class="frow"><span>Minimum score</span><b>${fmt(P.thr)}</b></div><input type="range" id="thr" min="5" max="9" step="0.5" value="${P.thr}" aria-label="Minimum score"><div class="notif"><i></i><div><b>Surf Check</b><br>${nxt?`${esc(When(nxt.d,nxt.h))}: ${esc(nxt.s.name)} at ${fmt(nxt.v)}. ${nxt.v>=8?'It’s firing.':'Good session ahead.'}`:'Nothing at that level this week on your favourites: no notification.'}</div></div><p class="small">Preview: real notifications need the installed version of the app.</p>`:''}</div>`;
   h+=`<div class="box"><h3>Units and language</h3><div class="frow"><span>Theme</span><div class="seg" data-set="theme"><button data-v="auto" aria-pressed="${(P.theme||'auto')==='auto'}">Auto</button><button data-v="light" aria-pressed="${P.theme==='light'}">Light</button><button data-v="dark" aria-pressed="${P.theme==='dark'}">Dark</button></div></div><div class="frow"><span>Waves</span><div class="seg" data-set="hu"><button data-v="m" aria-pressed="${P.hu==='m'}">metres</button><button data-v="ft" aria-pressed="${P.hu==='ft'}">feet</button></div></div><div class="frow"><span>Wind</span><div class="seg" data-set="wu"><button data-v="kn" aria-pressed="${P.wu==='kn'}">knots</button><button data-v="kmh" aria-pressed="${P.wu==='kmh'}">km/h</button></div></div><div class="frow"><span>Language</span><div class="seg"><button data-lang="fr" aria-pressed="${!EN}">Français</button><button data-lang="en" aria-pressed="${EN}">English</button></div></div>${regionRow()}</div>`;
   h+=obsBox();
+  h+=guideBox();
   h+=lexBox();
   h+=`<button class="btn ghost" data-redo="1">Redo the welcome</button>`;
   h+=`<p class="disc">Weather data by Open-Meteo.com (Météo-France, ECMWF, NOAA, DWD models), CC BY 4.0, ${D.src==='live'?'loaded live on':D.src==='cache'?'last loaded on':'snapshot shipped with the app, from'} ${esc(D.generated||'')}. A forecast is not an observation: always check the sea before paddling out, and ask local surfers.</p>`;
@@ -1788,6 +1815,7 @@ function act(e){const t=e.target;
   if((b=q('[data-favedit]'))){S.kite=false;S.wing=false;S.tab='moi';if(!P.onb)P.onb=true;save();render();setTimeout(()=>{const f=$('favbox');if(f)f.scrollIntoView({block:'start'})},30);return}
   if((b=q('[data-scope]'))){if(P.scope!=='favs'&&!P.favs.length){S.tab='moi';P.onb=true;save();render();setTimeout(()=>{const f=$('favbox');if(f)f.scrollIntoView({block:'start'})},30);return}P.scope=P.scope==='favs'?'all':'favs';save();S.pin=null;render(true);return}
   if((b=q('[data-free]'))){freeOpen();render(true);return}
+  if((b=q('[data-vnow]'))){$('nowb').click();return}
   if((b=q('[data-lvopen]'))){S.lvpop=true;render(true);return}
   if((b=q('[data-fd]'))){FREE.d=+b.dataset.fd;FREE.h=Math.max(0,...Array.from({length:NH},(_,h)=>h).filter(h=>isPast(FREE.d,h)).map(h=>h+1));render(true);return}
   if((b=q('[data-fh]'))){FREE.h=+b.dataset.fh;render(true);return}
