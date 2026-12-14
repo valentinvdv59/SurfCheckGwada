@@ -592,7 +592,7 @@ details.layer>summary h3{font-size:15px}
 .relc{display:flex;flex-wrap:wrap;gap:5px}.relc button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;min-height:30px}.relc button[aria-pressed=true]{background:var(--ink);color:var(--app);border-color:var(--ink)}
 .relm{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-top:6px}.relm input{width:90px}
 #relmsg{color:var(--no);font-weight:700}
-.relbox{padding:6px 10px}.relbox>.obs{margin:0;flex-wrap:nowrap;gap:4px;white-space:nowrap}.relbox>.obs b{font-size:12.5px}.relbox>.obs .obsb{flex-wrap:nowrap;gap:4px}.relbox .obsb button{padding:3px 7px;min-height:28px;font-size:12px;white-space:nowrap}.obsd{font-size:12.5px;color:var(--mut)}@media(max-width:340px){.relbox>.obs{flex-wrap:wrap}}.relbox h3{font-size:15px;margin:0 0 6px}.relbox h3 small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.relbox{padding:6px 10px}.relbox>.obs{margin:0;flex-wrap:nowrap;gap:4px;white-space:nowrap}.relbox>.obs b{font-size:12.5px}.relbox>.obs .obsb{flex-wrap:nowrap;gap:3px}.relbox .obsb button{padding:3px 6px;min-height:28px;font-size:12px;white-space:nowrap}.obsd{font-size:12.5px;color:var(--mut)}.qstep{font-size:11px;font-weight:700;color:var(--mut);margin-left:2px}.qz{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:5px -10px 0;padding:0 10px 2px}.qz::-webkit-scrollbar{display:none}.qz button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:var(--card);box-shadow:var(--sh);color:var(--ink);border-radius:10px;padding:4px 3px 3px;font:inherit;font-size:10.5px;font-weight:700;min-width:0}.qz svg{width:14px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round}.qz svg circle{fill:currentColor;stroke:none}.qz svg .wl{fill:var(--sea);stroke:none;opacity:.55}.qz svg .wl0{stroke:var(--sea);stroke-width:1.6}@media(max-width:340px){.relbox>.obs{flex-wrap:wrap}}.relbox h3{font-size:15px;margin:0 0 6px}.relbox h3 small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
 .relmore{margin:0 0 0 auto;padding:4px 0;border:0;background:none;color:var(--sea);font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}.relmore small{font-weight:600;font-size:12px;opacity:.8}
 .relg{margin-top:6px}.relg>span{display:block;font-size:12.5px;font-weight:800;margin-bottom:3px}.relg>span small{font-weight:600;color:var(--mut);font-size:11.5px;margin-left:5px}.relbox .relc button{padding:4px 9px;min-height:28px;font-size:12.5px}.relbox .relm{margin-top:5px}
 #relc{margin-top:8px}.relbox .btn{margin-top:4px}
@@ -1119,13 +1119,18 @@ function relBody(){const s=byId[RVS.spot]||SP[0],hmax=NOW.hr;const hrs=[];for(le
   <p class="small" id="relmsg"></p><button class="btn" data-relsend="1">Envoyer les conditions réelles</button><p class="small" id="relq">${obsPending()}</p>`}
 function relView(){return `<div class="sheet" data-close="1"><div role="dialog" aria-label="Conditions réelles"><div class="shead"><i class="grab"></i><div class="xrow"><h2>Conditions réelles</h2><button class="xbtn" data-x="1" aria-label="Fermer" title="Fermer">×</button></div></div>${relBody()}</div></div>`}
 /* Bloc « Conditions réelles » ouvert directement sous le verdict du jour (demande de Valentin, 9 déc. 2026 : le formulaire complet, pas seulement plus petit / plus gros). */
+/* Une question à la fois (refonte du 14 déc. 2026, choix 1 de Valentin, sans le monde) : 1) la taille avec les repères du corps, 2) le vent. Chaque tap envoie (relevé complet, mis à jour à l'étape 2). */
+const QZ=[['plat','Plat',0],['chev','Chevilles',2],['gen','Genoux',5],['tai','Taille',9],['poi','Poitrine',12],['tet','Tête',15],['plus','Plus haut',18]];
+const QW=[['0','Aucun'],['1','Léger'],['2','Moyen'],['3','Fort']];
+const fig=lv=>`<svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="6" cy="2.4" r="1.9"/><path d="M6 4.6v6.4M2.6 6.8 6 6l3.4.8M6 11l-2.4 6M6 11l2.4 6"/>${lv?`<rect class="wl" x="0" y="${18-lv}" width="12" height="${lv}"/>`:'<path class="wl0" d="M0 17.4h12"/>'}</svg>`;
 function relInline(s){const hr=obsHr(),key=s.id+'|'+hr;if(!RVS.lock&&RVS.key!==key)relInit(s.id,hr);
   if(RVS.open)return `<div class="box relbox" id="relbox"><h3>Conditions réelles</h3>${relBody()}<button class="link" data-relclose="1">Replier</button></div>`;
   const t=tkey(0,hr),o=obsFind(s.id,t),more='<button class="relmore" data-relopen="1">Détails ›</button>';let q;
-  if(o&&o.full)q=`<span class="obsd">Relevé ${o.sent?'envoyé':'enregistré'} pour ${esc(HH(H0+hr))}. Merci !</span><button class="relmore" data-relopen="1">Modifier</button>`;
-  else if(!o)q='<b>Sur place ?</b><span class="obsb"><button data-obs="-1">Plus petit</button><button data-obs="0">Pareil</button><button data-obs="1">Plus gros</button></span>'+more;
-  else if(o.w==null)q='<b>Et le vent ?</b><span class="obsb"><button data-obsw="0">OK</button><button data-obsw="1">Gênant</button></span>'+more;
-  else q='<span class="obsd">Noté : '+OBSZ[o.z]+', '+OBSW[o.w]+'.</span><button class="relmore" data-obsundo="1">Annuler</button>'+more;
+  const f=o&&o.full;
+  if(!o)return `<div class="box relbox" id="relbox"><div class="obs" title="Conditions réelles : dis ce que tu vois sur le spot"><b>Sur place, les vagues ?</b><span class="qstep">1/2</span>${more}</div><div class="qz">${QZ.map(([k,n,lv])=>`<button data-qz="${k}">${fig(lv)}<span>${n}</span></button>`).join('')}</div></div>`;
+  if(f&&f.wf==null&&f.z&&!f.c)q=`<b>Et le vent ?</b><span class="obsb">${QW.map(([k,n])=>`<button data-qw="${k}">${n}</button>`).join('')}</span>${more}`;
+  else if(f){const z=QZ.find(x=>x[0]===f.z);const w=QW.find(x=>x[0]===f.wf);q=`<span class="obsd">✓ Merci ! ${z?esc(z[1]):(f.zm!=null?fmt(f.zm)+' m':'')}${w?', vent '+esc(w[1].toLowerCase()):''}.</span><button class="relmore" data-obsundo="1">Annuler</button>${more}`}
+  else q='<span class="obsd">✓ Noté : '+OBSZ[o.z]+(o.w!=null?', '+OBSW[o.w]:'')+'.</span><button class="relmore" data-obsundo="1">Annuler</button>'+more;
   return `<div class="box relbox" id="relbox"><div class="obs" title="Conditions réelles : dis ce que tu vois sur le spot">${q}</div></div>`}
 function obsBox(){const a=obsAll(),n=a.filter(o=>o.full).length,ns=a.filter(o=>o.sent).length;return '<div class="box"><h3>Mes retours</h3><p class="small">'+(a.length?a.length+' retour(s), dont '+n+' relevé(s) complet(s). '+ns+' envoyé(s) au serveur Surf Check pour corriger les prévisions.':'Sur le spot, touche « Conditions réelles » sous le verdict du jour.')+'</p><p class="small" id="relq">'+obsPending()+'</p>'+(a.length?'<button class="btn ghost" data-obscopy="1">Copier mes retours</button><p class="small" id="obsmsg"></p>':'')+'</div>'}
 /* Accord entre modèles météo (r.fb, calculé par engine.js) : rien n'est affiché quand ils sont d'accord ou que l'info manque. */
@@ -1748,7 +1753,11 @@ function act(e){const t=e.target;
     if(b.dataset.obsundo){o=a.find(x=>x.k===k);a=a.filter(x=>x.k!==k);del=true}
     else if(b.dataset.obs!=null){a=a.filter(x=>x.k!==k);o={k,region:REGION.id,spot:c.s.id,name:c.s.name,t:r.t,z:+b.dataset.obs,w:null,hb:r.hb,hs:r.hs,sp:r.sp,sd:r.sd,ws:r.ws,wd:r.wd,score:[r.s0,r.s3,r.s1,r.s2],fb:r.fb??null,lvl:P.L,prev:prevOf(r),at:new Date().toISOString()};a.push(o)}
     else{o=a.find(x=>x.k===k);if(o){o.w=+b.dataset.obsw;o.sent=0}}
-    obsSave(a);if(o)obsSend(o,del);render(true);return}
+    obsSave(a);if(o)obsSend(o,del);RVS.key=null;render(true);return}
+  if((b=q('[data-qz],[data-qw]'))){const c=cur();const hr=obsHr();const r=c&&R(c.s.id,0,hr);if(!r)return;const t=r.t,k=obsKey(c.s.id,t);let a=obsAll();let o=a.find(x=>x.k===k);
+    if(b.dataset.qz){const z=RVZ.find(x=>x[0]===b.dataset.qz);a=a.filter(x=>x.k!==k);o={k,region:REGION.id,spot:c.s.id,name:c.s.name,t,full:{lv:String(P.L),z:z[0],zm:z[2],m:null},lvl:P.L,prev:prevOf(r),at:new Date().toISOString()};a.push(o)}
+    else if(o&&o.full){o.full.wf=b.dataset.qw;o.sent=0}
+    obsSave(a);if(o)obsSend(o);RVS.key=null;render(true);return}
   if((b=q('[data-relopen]'))){RVS.open=true;RVS.edit=true;render(true);setTimeout(()=>{const x=$('relbox');if(x)x.scrollIntoView({block:'start',behavior:'smooth'})},30);return}
   if((b=q('[data-relclose]'))){RVS.open=false;render(true);return}
   if((b=q('[data-rel]'))){const c=cur();if(!c)return;relOpen(c.s,obsHr());render(true);return}
