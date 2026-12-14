@@ -1088,7 +1088,9 @@ const obsPending=()=>{const n=obGet(OBQ,[]).length;return n?n+(n>1?' relevés en
 function obsSend(o,del){const it={region:REGION.id,spot:o.spot,t:o.t,dev:devId(),at:Date.now()};if(del)it.del=1;else{it.kind=o.full?'full':'q';it.data=Object.assign({lvl:o.lvl,sport:'surf'},o.full||{z:o.z,w:o.w});it.prev=o.prev||{};it.app=(EN?'en':'fr')+'|'+(D.src||'')}obsQueue(it)}
 window.addEventListener('online',()=>obsFlush());
 const OBSZ={'-1':'plus petit','0':'pareil','1':'plus gros'},OBSW={'0':'vent OK','1':'vent gênant'};
-function obsRow(s,r){if(!r||stale||S.day!==0)return '';return relInline(s)}
+/* Toujours visible (14 déc. 2026, retour de Valentin) : même en regardant un autre jour, « Sur place ? » parle d'aujourd'hui à l'heure qu'il est. */
+const obsHr=()=>S.day===0?Math.min(S.hr,NOW.hr):NOW.hr;
+function obsRow(s){if(stale||!R(s.id,0,obsHr()))return '';return relInline(s)}
 /* Choix du relevé. Taille : repères du corps de l'app (fonction taille), valeur en mètres = milieu de la tranche, repère et pas mesure. */
 const RVZ=[['plat','Plat',0],['chev','Chevilles',0.15],['gen','Genoux',0.45],['tai','Taille',0.75],['poi','Poitrine',1.1],['tet','Tête',1.55],['plus','Au-dessus de la tête',2.2],['x2','Deux fois ta taille',3]];
 const RVF=[
@@ -1117,7 +1119,7 @@ function relBody(){const s=byId[RVS.spot]||SP[0],hmax=NOW.hr;const hrs=[];for(le
   <p class="small" id="relmsg"></p><button class="btn" data-relsend="1">Envoyer les conditions réelles</button><p class="small" id="relq">${obsPending()}</p>`}
 function relView(){return `<div class="sheet" data-close="1"><div role="dialog" aria-label="Conditions réelles"><div class="shead"><i class="grab"></i><div class="xrow"><h2>Conditions réelles</h2><button class="xbtn" data-x="1" aria-label="Fermer" title="Fermer">×</button></div></div>${relBody()}</div></div>`}
 /* Bloc « Conditions réelles » ouvert directement sous le verdict du jour (demande de Valentin, 9 déc. 2026 : le formulaire complet, pas seulement plus petit / plus gros). */
-function relInline(s){const hr=Math.min(S.hr,NOW.hr),key=s.id+'|'+hr;if(!RVS.lock&&RVS.key!==key)relInit(s.id,hr);
+function relInline(s){const hr=obsHr(),key=s.id+'|'+hr;if(!RVS.lock&&RVS.key!==key)relInit(s.id,hr);
   if(RVS.open)return `<div class="box relbox" id="relbox"><h3>Conditions réelles</h3>${relBody()}<button class="link" data-relclose="1">Replier</button></div>`;
   const t=tkey(0,hr),o=obsFind(s.id,t),more='<button class="relmore" data-relopen="1">Détails ›</button>';let q;
   if(o&&o.full)q=`<span class="obsd">Relevé ${o.sent?'envoyé':'enregistré'} pour ${esc(HH(H0+hr))}. Merci !</span><button class="relmore" data-relopen="1">Modifier</button>`;
@@ -1742,14 +1744,14 @@ $('main').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.kite=false;S.wing=false;S.back=null;S.tab=b.dataset.tab;if(S.tab==='moi'&&!P.onb){S.ob=0;S.obd=null}S.wing=false;S.zone=null;render()}});
 function act(e){const t=e.target;
   const q=sel=>t.closest(sel);let b;
-  if((b=q('[data-obs],[data-obsw],[data-obsundo]'))){const c=cur();const r=c&&R(c.s.id,0,Math.min(S.hr,NOW.hr));if(!r)return;const k=obsKey(c.s.id,r.t);let a=obsAll();let o=null,del=false;
+  if((b=q('[data-obs],[data-obsw],[data-obsundo]'))){const c=cur();const r=c&&R(c.s.id,0,obsHr());if(!r)return;const k=obsKey(c.s.id,r.t);let a=obsAll();let o=null,del=false;
     if(b.dataset.obsundo){o=a.find(x=>x.k===k);a=a.filter(x=>x.k!==k);del=true}
     else if(b.dataset.obs!=null){a=a.filter(x=>x.k!==k);o={k,region:REGION.id,spot:c.s.id,name:c.s.name,t:r.t,z:+b.dataset.obs,w:null,hb:r.hb,hs:r.hs,sp:r.sp,sd:r.sd,ws:r.ws,wd:r.wd,score:[r.s0,r.s3,r.s1,r.s2],fb:r.fb??null,lvl:P.L,prev:prevOf(r),at:new Date().toISOString()};a.push(o)}
     else{o=a.find(x=>x.k===k);if(o){o.w=+b.dataset.obsw;o.sent=0}}
     obsSave(a);if(o)obsSend(o,del);render(true);return}
   if((b=q('[data-relopen]'))){RVS.open=true;RVS.edit=true;render(true);setTimeout(()=>{const x=$('relbox');if(x)x.scrollIntoView({block:'start',behavior:'smooth'})},30);return}
   if((b=q('[data-relclose]'))){RVS.open=false;render(true);return}
-  if((b=q('[data-rel]'))){const c=cur();if(!c)return;relOpen(c.s,Math.min(S.hr,NOW.hr));render(true);return}
+  if((b=q('[data-rel]'))){const c=cur();if(!c)return;relOpen(c.s,obsHr());render(true);return}
   if((b=q('[data-relv]'))){const g=b.closest('[data-relk]'),k=g.dataset.relk,v=b.dataset.relv;RVS[k]=RVS[k]===v?null:v;if(k==='z'&&RVS.z){RVS.m='';const m=$('relm');if(m)m.value=''}
     [...g.children].forEach(x=>x.setAttribute('aria-pressed',RVS[k]===x.dataset.relv));const mm=$('relmsg');if(mm)mm.textContent='';return}
   if((b=q('[data-relsend]'))){const m=$('relm'),cm=$('relc');RVS.m=m?m.value.trim().replace(',','.'):'';RVS.c=cm?cm.value.trim().slice(0,280):'';const mv=RVS.m===''?null:+RVS.m;
