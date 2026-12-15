@@ -904,10 +904,10 @@ function bestWeek(all){let b=null;const pool=all?SP.filter(s=>P.L===3||okLevel(s
 function bestDay(d){let b=null;for(let h=0;h<NH;h++){if(isPast(d,h))continue;const x=bestAt(d,h);if(x&&(!b||x.v>b.v+0.05))b={...x,h}}if(!b)return null;
   let a=b.h,e=b.h;const v=h=>isPast(d,h)?null:SC(b.s.id,d,h,P.L);while(a>0&&v(a-1)!=null&&v(a-1)>=b.v-1)a--;while(e<NH-1&&v(e+1)!=null&&v(e+1)>=b.v-1)e++;return {...b,a,e}}
 /* Jour et heure exacts du verdict, toujours visibles (14 déc. 2026) : « Maintenant » ou la date complète + dans combien de temps. */
-function vWhen(){const isNow=!stale&&S.day===NOW.day&&S.hr===NOW.hr;if(isNow)return `<div class="vwhen vlive"><i></i>Maintenant · ${HH(H0+S.hr)}</div>`;
-  const j=JOURS[dow(S.day)],dd=dayAhead(S.day),dh=dd===0?S.hr-NOW.hr:null;
+function vWhen(){const isNow=!stale&&S.day===NOW.day&&S.hr===NOW.hr;const j=JOURS[dow(S.day)],dt=`${dnum(S.day)} ${MOIS[+DATES[S.day].slice(5,7)-1]}`;if(isNow)return `<div class="vwhen vlive"><i></i>Maintenant · ${esc(JC[dow(S.day)])} ${dt} · ${HH(H0+S.hr)}</div>`;
+  const dd=dayAhead(S.day),dh=dd===0?S.hr-NOW.hr:null;
   const rel=stale?'':EN?(dd===0?(dh>0?`in ${dh} h`:`${-dh} h ago`):dd===1?'tomorrow':`in ${dd} days`):(dd===0?(dh>0?`dans ${dh} h`:`il y a ${-dh} h`):dd===1?'demain':`dans ${dd} jours`);
-  return `<div class="vwhen">${esc(innerWidth<380?JC[dow(S.day)]:j[0].toUpperCase()+j.slice(1))} ${dnum(S.day)} ${MOIS[+DATES[S.day].slice(5,7)-1]} · ${HH(H0+S.hr)}${rel?` <small>· ${esc(rel)}</small>`:''}</div>`}
+  return `<div class="vwhen">${esc(innerWidth<380?JC[dow(S.day)]:j[0].toUpperCase()+j.slice(1))} ${dt} · ${HH(H0+S.hr)}${rel?` <small>· ${esc(rel)}</small>`:''}</div>`}
 const SCG=(id,d,h)=>{let m=null;for(let L=0;L<4;L++){const v=SC(id,d,h,L);if(v!=null&&(m==null||v>m))m=v}return m};
 function bestWeekAll(){let b=null;for(let d=0;d<DATES.length;d++)for(let h=0;h<NH;h++){if(isPast(d,h))continue;for(const s of SP){const v=SCG(s.id,d,h);if(v!=null&&(!b||v>b.v+0.05))b={s,v,d,h}}}return b}
 function bestSoon(all){let d=NOW.day,hs=[];for(let h=NOW.hr;h<NH&&hs.length<3;h++)if(!isPast(d,h))hs.push(h);if(!hs.length&&d+1<DATES.length){d++;hs=[0,1,2]}
@@ -1168,7 +1168,6 @@ function verdictView(){
   let h=(D.src!=='live'?`<div class="srcb">${srcWhy()} ${D.src==='cache'?'Tu vois les dernières prévisions reçues, du ':'Tu vois des prévisions figées, livrées avec l’app, du '}${esc(D.generated)}.</div>`:'');
   h+=farNote();
   h+=spotStrip(s.id);
-  h+='\u0000BL';
   h+=`<div class="lead"><div><h2>${c.pinned?'Ton spot':'Le meilleur pour toi'}</h2><small>${c.pinned?'Choisi par toi':P.scope==='favs'?'Parmi tes favoris':RW('sur')} · ${c.pinned?'<button class="link" data-unpin="1">↺ Le meilleur</button>':`<button class="link" data-scope="1">${P.scope==='favs'?RW('toute'):'Mes favoris'}</button>${P.scope==='favs'?' · <button class="link" data-favedit="1">Modifier</button>':''}`}</small></div><div class="lr">${spotNav()}</div></div>`;
   /* 3 raccourcis toujours affichés sous le verdict (14 déc. 2026, Valentin) :
      Pour toi · 2 h = meilleur spot pour TON niveau maintenant ou dans les 2 h (tous les spots) ;
@@ -1176,7 +1175,7 @@ function verdictView(){
   const bx=[['Pour toi · 2 h',bestSoon(false)],['Best of all · 2 h',bestSoon(true)],['Best of all · semaine',bestWeekAll()]].filter(x=>x[1]);
   const BL=bx.length?`<div class="bests">${bx.map(([t,b])=>{const on=S.day===b.d&&S.hr===b.h&&s.id===b.s.id;const tm=b.d===NOW.day&&!stale?(b.h===NOW.hr?'maintenant':HH(H0+b.h)):(innerWidth<380?JC[dow(b.d)]+' '+dnum(b.d):When(b.d,0).replace(/ .*$/,'')+' '+dnum(b.d))+' · '+HH(H0+b.h);
     return `<button class="bst${on?' on':''}" data-jump="${b.d},${b.h},${b.s.id}"><span class="pill" style="background:${col(b.v)}">${fmt(b.v)}</span><b class="bl">${esc(t)}</b><span class="bw"><b>${esc(tm)}</b> ${esc(b.s.name)}</span></button>`}).join('')}</div>`:'';
-  h+=`<div class="verd ${cls(v)}" id="verd">${wv}${vWhen()}<div class="vt"><div class="vl"><div class="w">${WORD(v)}</div><div class="sp">${esc(s.name)}<small>${esc(s.zone)}</small></div></div><div class="ring" aria-label="${fmt(v)}/10"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="rb" cx="38" cy="38" r="32"/><circle class="rf" cx="38" cy="38" r="32" stroke-dasharray="${(Math.max(0.15,v)/10*201.06).toFixed(1)} 201.06"/></svg><b>${fmt(v)}<small>/10</small></b></div></div><div class="tx">${esc(When(S.day,S.hr))}. ${esc(sentence(r,v,s))}</div><div class="sw"><span>‹ avant</span><span>glisse pour changer d’heure</span><span>après ›</span></div></div>`;h+=obsRow(s,r);
+  h+=`<div class="verd ${cls(v)}" id="verd">${wv}${vWhen()}<div class="vt"><div class="vl"><div class="w">${WORD(v)}</div><div class="sp">${esc(s.name)}<small>${esc(s.zone)}</small></div></div><div class="ring" aria-label="${fmt(v)}/10"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="rb" cx="38" cy="38" r="32"/><circle class="rf" cx="38" cy="38" r="32" stroke-dasharray="${(Math.max(0.15,v)/10*201.06).toFixed(1)} 201.06"/></svg><b>${fmt(v)}<small>/10</small></b></div></div><div class="tx">${esc((t=>t[0].toUpperCase()+t.slice(1))(sentence(r,v,s)))}</div><div class="sw"><span>‹ avant</span><span>glisse pour changer d’heure</span><span>après ›</span></div></div>`;h+='\u0000BL';h+=obsRow(s,r);
   h+=`<button class="freeb" data-free="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>J’ai 2 h, où je vais ?</button>`;
   h+=`<div class="tiles top">${tiles(r,s)}</div>`;
   h+=`<div class="warn sm"><b>Attention :</b> ${esc(s.danger)}${fondDanger(s)?(/[.!]\s*$/.test(s.danger||'')?' ':'. ')+esc(fondDanger(s)):''}</div>`;
