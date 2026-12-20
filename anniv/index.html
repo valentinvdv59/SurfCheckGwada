@@ -22,6 +22,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 header{background:var(--sea);color:#fff;padding:28px 16px 22px}
 .in{max-width:760px;margin:0 auto}
 h1{font:700 clamp(32px,7vw,48px)/1.05 Fraunces,Georgia,serif;margin:0 0 16px}
+#sy{margin:-8px 0 14px;font-size:14px;opacity:.95}
+#sy b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#7ff0bf}
+#sy.off b{background:#ffd37a}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .st{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}
 .st b{display:block;font-size:28px;line-height:1.1}
@@ -30,6 +33,7 @@ h1{font:700 clamp(32px,7vw,48px)/1.05 Fraunces,Georgia,serif;margin:0 0 16px}
 </style>
 <header><div class="in">
 <h1>VAL &amp; INES</h1>
+<p id="sy" hidden></p>
 <div class="stats">
 <div class="st y"><b id="cY">0</b><span>J'invite</span></div>
 <div class="st m"><b id="cM">0</b><span>Pas sûr</span></div>
@@ -109,7 +113,7 @@ li.hit{border-color:var(--maybe);box-shadow:0 0 0 2px var(--maybe)}
 <button class="btn ghost" id="undo">Annuler la dernière action</button>
 <button class="btn ghost" id="shareB">Copier le lien de partage</button>
 </div>
-<p class="hint" id="shareHint">Le lien de partage contient toute la liste avec les coches. Celui qui l'ouvre récupère la liste telle qu'elle est à ce moment-là.</p>
+<p class="hint" id="shareHint">Le lien ouvre la liste partagée : Inès et toi voyez et modifiez la même liste, en direct. Depuis Claude, le lien emporte aussi ta liste pour la mettre en ligne.</p>
 <div id="msg"></div>
 </main>
 
@@ -162,9 +166,9 @@ function load(saved){
   });
   if(!pairsDone.includes('ALL_YES_1')){ push(); people.forEach(p=>p.s='y'); pairsDone.push('ALL_YES_1'); }
   render();
-  checkImport();
+  if(canSync) pullSync(true).then(checkImport); else checkImport();
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify({people, seeded, pairsDone})); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({people, seeded, pairsDone})); }catch(e){} schedSync(); }
 function push(){ hist.push(JSON.stringify(people)); if(hist.length>50) hist.shift(); }
 
 function row(p,i){
@@ -276,7 +280,60 @@ lists.addEventListener('click',e=>{
 undo.addEventListener('click',()=>{ if(!hist.length){ msg.textContent='Rien à annuler.'; return; } people = JSON.parse(hist.pop()); editing=-1; linking=-1; render(); msg.textContent='Annulé.'; });
 tabs.addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if(!b) return; tab=b.dataset.t; if(HASH[tab]) location.hash=HASH[tab]; else history.replaceState(null,'',location.pathname+location.search); editing=-1; linking=-1; msg.textContent=''; checkDup(); });
 addEventListener('hashchange',()=>{ if(location.hash.startsWith('#d=')){ checkImport(); return; } tab = tabFromHash(); checkDup(); });
-const SHARE_BASE = 'https://valentinvdv59.github.io/SurfCheckGwada/anniv/';
+const API = 'https://val-ines.valentin-vandevelde.workers.dev/api/list';
+const APP_URL = 'https://val-ines.valentin-vandevelde.workers.dev/';
+const canSync = (()=>{ try{ return /workers\.dev$|github\.io$/.test(location.hostname); }catch(e){ return false; } })();
+let srvV = null, lastSent = '', syncT = 0, busy = false;
+const snap = () => JSON.stringify(people);
+function setSy(ok, txt){ sy.hidden = false; sy.className = ok ? '' : 'off'; sy.innerHTML = '<b></b>'+esc(txt); }
+function adopt(d, v){
+  people = d.people.map(p=>({...p, id:p.id||uid(), h:p.h||'v'}));
+  seeded = SEED.slice();
+  PAIRS.forEach(([a,b])=>{ const k=a+'|'+b; if(!pairsDone.includes(k)) pairsDone.push(k); });
+  if(!pairsDone.includes('ALL_YES_1')) pairsDone.push('ALL_YES_1');
+  srvV = v; lastSent = snap(); editing=-1; linking=-1; render();
+}
+function merge(baseTxt, mine, theirs){
+  let base = []; try{ base = JSON.parse(baseTxt||'[]'); }catch(e){}
+  const B = new Map(base.map(p=>[p.id,JSON.stringify(p)])), M = new Map(mine.map(p=>[p.id,p])), out = [], seen = new Set();
+  theirs.forEach(t=>{ seen.add(t.id); const m = M.get(t.id);
+    if(!m){ if(!B.has(t.id)) out.push(t); return; }
+    out.push(B.get(t.id)!==JSON.stringify(m) ? m : t); });
+  mine.forEach(m=>{ if(!seen.has(m.id) && !B.has(m.id)) out.push(m); });
+  const ids = new Set(out.map(p=>p.id)); out.forEach(p=>{ if(p.w && !ids.has(p.w)) delete p.w; });
+  return out;
+}
+function schedSync(){ if(!canSync || srvV===null || snap()===lastSent) return; clearTimeout(syncT); syncT = setTimeout(pushSync, 500); }
+async function pushSync(){
+  if(busy){ syncT = setTimeout(pushSync, 400); return; }
+  const s = snap(); if(s===lastSent) return;
+  busy = true;
+  try{
+    const r = await fetch(API,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({v:srvV,data:{people}})});
+    const j = await r.json();
+    if(r.ok){ srvV = j.v; lastSent = s; setSy(true,'Liste partagée, à jour'); }
+    else if(r.status===409 && j.data){ const merged = merge(lastSent, people, j.data.people); adopt({people:merged}, j.v); lastSent = JSON.stringify(j.data.people); busy = false; schedSync(); return; }
+    else setSy(false,'Pas enregistré, nouvel essai bientôt');
+  }catch(e){ setSy(false,'Hors ligne, ça partira dès que le réseau revient'); }
+  busy = false;
+}
+async function pullSync(first){
+  if(!canSync || busy) return;
+  if(!first && (editing>=0 || linking>=0 || document.hidden)) return;
+  try{
+    const r = await fetch(API,{cache:'no-store'}); const j = await r.json();
+    if(first){
+      if(j.data && Array.isArray(j.data.people)) adopt(j.data, j.v);
+      else { srvV = j.v; lastSent = ''; schedSync(); }
+      setSy(true,'Liste partagée, à jour');
+    } else if(j.v > srvV){
+      if(snap()===lastSent){ adopt(j.data, j.v); setSy(true,'Liste partagée, mise à jour à l\'instant'); }
+      else pushSync();
+    } else if(snap()!==lastSent) schedSync();
+  }catch(e){ setSy(false,'Hors ligne, ta liste reste sur ce téléphone'); }
+}
+if(canSync){ setSy(true,'Connexion à la liste partagée…'); setInterval(()=>pullSync(false), 8000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pullSync(false); }); }
+const SHARE_BASE = APP_URL;
 const b64e = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d = t => decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
 function pack(){ return b64e(JSON.stringify({v:1,p:people.map(p=>[p.name,p.s,p.h,p.a?1:0,people.findIndex(o=>o.id===p.w)])})); }
@@ -296,7 +353,7 @@ function checkImport(){
   impNo.onclick = () => { done(); msg.textContent='Liste partagée ignorée.'; };
 }
 shareB.addEventListener('click',async()=>{
-  const url = SHARE_BASE + '#d=' + pack();
+  const url = (canSync && srvV!==null) ? APP_URL : APP_URL + '#d=' + pack();
   try{ await navigator.clipboard.writeText(url); msg.textContent='Lien copié. Colle-le dans WhatsApp.'; }catch(e){ msg.textContent='Copie impossible ici. Ouvre la page dans ton navigateur pour copier le lien.'; }
 });
 const label = p => { const q = byId(p.w); return (q ? `${p.name} (avec ${q.name})` : p.name) + ` · ${hostName(p.h)}`; };
