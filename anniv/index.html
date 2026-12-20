@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAL & INES</title>
+<meta name="claude:search" content="Liste d'invités pour un anniversaire à deux, avec pour chaque personne qui invite. Chaque personne se range en un clic dans J'invite, Pas sûr ou J'invite pas, avec les totaux en haut un onglet séparé pour les invités de l'after, et un bouton pour copier la liste finale. Ambiance fête tropicale, fond turquoise profond et accent corail.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ef,#0c2a2e);--card:light-dark(#ffffff,#123a3f);--ink:light-dark(#13292c,#f3efe6);--mut:light-dark(#5d6f71,#a9bcbd);--line:light-dark(#eadfce,#24545a);--sea:#0f5c63;--yes:#1f9e6e;--maybe:#e8a317;--no:#d9534f;--acc:#ff6b4a;--aft:#2b6fd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);color:#fff;padding:28px 16px 22px}
+.in{max-width:760px;margin:0 auto}
+h1{font:700 clamp(32px,7vw,48px)/1.05 Fraunces,Georgia,serif;margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.st{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}
+.st b{display:block;font-size:28px;line-height:1.1}
+.st span{font-size:13px;opacity:.9}
+.st.y b{color:#7ff0bf}.st.m b{color:#ffd37a}.st.n b{color:#ffa29e}
+</style>
+<header><div class="in">
+<h1>VAL &amp; INES</h1>
+<div class="stats">
+<div class="st y"><b id="cY">0</b><span>J'invite</span></div>
+<div class="st m"><b id="cM">0</b><span>Pas sûr</span></div>
+<div class="st n"><b id="cN">0</b><span>J'invite pas</span></div>
+<div class="st"><b id="cT">0</b><span>À trier</span></div>
+</div>
+</div></header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+form{display:flex;gap:8px;margin-bottom:22px}
+form input{flex:1;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.btn{min-height:44px;border:0;border-radius:12px;padding:0 18px;font-weight:600;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+h2{font:700 20px/1.2 Fraunces,Georgia,serif;margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+h2 i{width:12px;height:12px;border-radius:50%;display:inline-block}
+h2 small{font:400 14px Outfit,sans-serif;color:var(--mut)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+li .nm{flex:1 1 140px;font-weight:600;text-align:left;background:transparent;border:0;color:var(--ink);cursor:pointer;min-height:44px;padding:0;font-size:16px}
+li .pen{font-weight:400;font-size:13px;color:var(--mut);text-decoration:underline;margin-left:6px}
+li .ed{flex:1 1 140px;font-size:16px;padding:9px 12px;border:2px solid var(--acc);border-radius:10px;background:var(--bg);color:var(--ink)}
+li .ok{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.ch{display:flex;gap:6px;flex-wrap:wrap}
+.ch button{min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:14px}
+.ch button.on[data-s=y]{background:var(--yes);border-color:var(--yes);color:#fff}
+.ch button.on[data-s=m]{background:var(--maybe);border-color:var(--maybe);color:#2a1d00}
+.ch button.on[data-s=n]{background:var(--no);border-color:var(--no);color:#fff}
+li.pr{border-left:5px solid var(--acc)}
+li .with{flex:1 0 100%;order:0;font-size:13px;color:var(--mut);margin-top:-8px}
+li .with em{font-style:normal;font-weight:600}
+.s-y{color:var(--yes)}.s-m{color:var(--maybe)}.s-n{color:var(--no)}.s-t{color:var(--mut)}
+.sm{min-height:40px;padding:0 12px;border-radius:10px;border:2px dashed var(--line);background:transparent;color:var(--mut);cursor:pointer;font-size:14px}
+.lk{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px}
+.lk select{flex:1 1 160px;font-size:16px;min-height:40px;border:2px solid var(--acc);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px}
+.tabs{position:sticky;top:0;z-index:2;display:flex;gap:0;overflow-x:auto;max-width:760px;margin:0 auto;padding:10px 16px 0;background:var(--bg)}
+.tabs button{flex:1 0 auto;min-height:48px;padding:0 10px;white-space:nowrap;border:0;border-bottom:3px solid var(--line);background:transparent;color:var(--mut);font-weight:600;font-size:16px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--aft)}
+.tabs b{display:inline-block;min-width:24px;padding:0 6px;border-radius:12px;background:var(--aft);color:#fff;font-size:13px;margin-left:4px}
+.af{min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--aft);background:transparent;color:var(--aft);cursor:pointer;font-size:14px;font-weight:600}
+.af.on{background:var(--aft);color:#fff}
+.hint{color:var(--mut);font-size:14px;margin:0 0 14px}
+.hb{min-height:32px;padding:0 10px;border-radius:16px;border:0;font-size:13px;font-weight:600;cursor:pointer;color:#fff}
+.hb.v{background:var(--sea)}.hb.i{background:#c2417a}
+.fl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.fl button{min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:14px}
+.fl button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fl b{font-weight:600;margin-left:4px}
+.for{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-12px 0 8px;font-size:14px;color:var(--mut)}
+.for button{min-height:36px;padding:0 12px;border-radius:18px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:14px}
+.for button.on.v{background:var(--sea);border-color:var(--sea);color:#fff}.for button.on.i{background:#c2417a;border-color:#c2417a;color:#fff}
+#dup{font-size:14px;margin:0 0 16px;min-height:0}
+#dup.warn{background:light-dark(#fff1d6,#3a3216);border:1px solid var(--maybe);border-radius:12px;padding:10px 12px}
+#dup.stop{background:light-dark(#ffe3e1,#3d1f1e);border-color:var(--no)}
+#dup ul{display:block;margin:4px 0 0}#dup li{display:block;background:none;border:0;padding:2px 0}
+mark{background:var(--maybe);color:#2a1d00;border-radius:3px;padding:0 1px}
+li.hit{border-color:var(--maybe);box-shadow:0 0 0 2px var(--maybe)}
+#imp{background:var(--sea);color:#fff;border-radius:14px;padding:14px;margin:0 0 18px}
+#imp p{margin:0 0 10px}
+#imp .btn{margin:0 6px 6px 0}
+#imp .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+.del{min-height:40px;width:40px;border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:20px;border-radius:10px}
+.empty{color:var(--mut);font-size:14px;padding:4px 2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+#msg{color:var(--yes);font-size:14px;margin-top:8px;min-height:20px}
+</style>
+<nav class="tabs" role="tablist" id="tabs"><button data-t="y" role="tab">J'invite <b id="tY">0</b></button><button data-t="m" role="tab">Pas sûr <b id="tMb">0</b></button><button data-t="n" role="tab">J'invite pas <b id="tN">0</b></button><button data-t="after" role="tab">After <b id="cA">0</b></button></nav>
+<main>
+<form id="f"><input id="nom" placeholder="Ajouter un prénom" autocomplete="off" aria-label="Prénom à ajouter"><button class="btn" id="addB">Ajouter</button></form>
+<div class="for" id="forB">Ajouter pour : <button type="button" class="v" data-fh="v">Val</button><button type="button" class="i on" data-fh="i">Inès</button></div>
+<div id="dup" aria-live="polite"></div>
+<div class="fl" id="fl"></div>
+<div id="imp" hidden></div>
+<div id="lists"></div>
+<div class="tools">
+<button class="btn" id="copy">Copier la liste des invités</button>
+<button class="btn ghost" id="undo">Annuler la dernière action</button>
+<button class="btn ghost" id="shareB">Copier le lien de partage</button>
+</div>
+<p class="hint" id="shareHint">Le lien de partage contient toute la liste avec les coches. Celui qui l'ouvre récupère la liste telle qu'elle est à ce moment-là.</p>
+<div id="msg"></div>
+</main>
+
+<script>
+{
+const SEED = ['Flo Baudouin','Simon Baupin','Thibault Barbafieri','Alex Cassus','Christophe Calmet','Clem le DJ','Dalia','Hugo Del','Axou','Alfonso','Jeanne','Joe','Lara','Mahault','Mathieu Charrière','Maude','Ophélie','Laurent','Filou','Pierrick','Robin','Léonard','Lélia','Nathan','Zoé','Nelson','Charlie Martin','Mano','Nathalie','Raphaël Lacour','Toto Sadoun','Carl Samo','Flo SBH','Scaro','Sunshine','Yuji','Tati','Cosimo','Théo','Léa','Erwin','Marie-Jeanne','Elsa','Gauthier','Luna','Eléa','Inès','Mathieu Roblin','Arnaud Chevalier','Charlie','Vincent de Comète','Salomé','Patrice','Gwen','Elliot','Julien','Swan','Mathias','Laurie','Emeline','Paul','Inès de Canal 10 (prénom à vérifier)','Félix (pote d\'Axou)','Aude','Florian','Dimitri','Vito','Mathis','Salim','Thibaut Surf','Louise Surf','Zindien','Nico Felous','Chouche','Adrien Kadji','Jeanne de Nico','Amandine','Jordan'];
+const PAIRS = [['Charlie','Lara'],['Patrice','Joe'],['Laurent','Gwen'],['Théo','Zoé'],['Filou','Elliot'],['Mahault','Julien'],['Emeline','Paul'],['Aude','Florian'],['Nico Felous','Jeanne de Nico'],['Chouche','Amandine']];
+const RENAME = [['Théo et Zoé','Théo'],['Philou','Filou'],['Mao','Mahault'],['Thibaut','Thibaut Surf'],['Thibaut (nom à vérifier)','Thibaut Surf']];
+const KEY = 'anniv-valentin-v1';
+const groups = [
+  ['t','À trier','#8aa'],
+  ['y',"J'invite",'var(--yes)'],
+  ['m','Pas sûr','var(--maybe)'],
+  ['n',"J'invite pas",'var(--no)']
+];
+const labels = {t:'À trier',y:"J'invite",m:'Pas sûr',n:"J'invite pas"};
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,10);
+const HOST_I = new Set([]);
+let hostF = 'all', addHost = 'i';
+const hostName = h => h==='i' ? 'Inès' : 'Val';
+let qv = '';
+const matches = p => { if(qv.length<2) return true; const n = norm(p.name), first = qv.split(/\s+/)[0]; return n.includes(qv) || n.split(/[\s(]+/).some(w=>w && w===first); };
+const hl = name => { if(qv.length<2) return esc(name); const chars=[...name], nn=chars.map(c=>norm(c)||c).join(''); let k=nn.indexOf(qv), L=qv.length; if(k<0){ const f=qv.split(/\s+/)[0]; k=nn.indexOf(f); L=f.length; } if(k<0) return esc(name); return esc(chars.slice(0,k).join(''))+'<mark>'+esc(chars.slice(k,k+L).join(''))+'</mark>'+esc(chars.slice(k+L).join('')); };
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+let people = [], hist = [], seeded = [], pairsDone = [], editing = -1, linking = -1;
+const byId = id => people.find(p=>p.id===id);
+const find = n => people.find(p=>p.name.toLowerCase()===n.toLowerCase());
+
+function unlink(p){ const q = byId(p.w); if(q) delete q.w; delete p.w; }
+function link(a,b){ unlink(a); unlink(b); a.w = b.id; b.w = a.id; }
+
+function load(saved){
+  try{
+    let raw = saved?.people ? saved : JSON.parse(localStorage.getItem(KEY)||'null');
+    if(Array.isArray(raw)) raw = {people:raw, seeded:raw.map(p=>p.name)};
+    if(raw && Array.isArray(raw.people)){ people = raw.people; seeded = raw.seeded || []; pairsDone = raw.pairsDone || []; }
+  }catch(e){}
+  people.forEach(p=>{ if(!p.id) p.id = uid(); if(!p.h) p.h = 'v'; });
+  RENAME.forEach(([a,b])=>{ const p = find(a); if(p && !find(b)) p.name = b; });
+  const done = new Set(seeded.map(n=>n.toLowerCase()));
+  people.forEach(p=>done.add(p.name.toLowerCase()));
+  SEED.forEach(n=>{ if(!done.has(n.toLowerCase())){ people.push({id:uid(),name:n,s:'t',h:HOST_I.has(n)?'i':'v'}); done.add(n.toLowerCase()); } });
+  seeded = SEED.slice();
+  PAIRS.forEach(([a,b])=>{
+    const k = a+'|'+b; if(pairsDone.includes(k)) return;
+    const pa = find(a), pb = find(b);
+    if(pa && pb && !pa.w && !pb.w) link(pa,pb);
+    pairsDone.push(k);
+  });
+  if(!pairsDone.includes('ALL_YES_1')){ push(); people.forEach(p=>p.s='y'); pairsDone.push('ALL_YES_1'); }
+  render();
+  checkImport();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({people, seeded, pairsDone})); }catch(e){} }
+function push(){ hist.push(JSON.stringify(people)); if(hist.length>50) hist.shift(); }
+
+function row(p,i){
+  const q = byId(p.w);
+  const name = i===editing
+    ? `<input class="ed" id="ed" value="${esc(p.name)}" aria-label="Modifier le nom"><button class="ok" data-ok="${i}">OK</button>`
+    : `<button class="nm" data-e="${i}">${hl(p.name)} <span class="pen">modifier</span></button>`;
+  const withTxt = q ? `<span class="with">Avec ${esc(q.name)} <em class="s-${q.s}">${labels[q.s]}</em></span>` : '';
+  const lk = i===linking
+    ? `<div class="lk"><select id="lk" aria-label="Lier avec">${people.map((o,j)=>j!==i && !o.w ? `<option value="${j}">${esc(o.name)}</option>` : '').join('')}</select><button class="ok" data-lo="${i}">Lier</button><button class="sm" data-lc="1">Annuler</button></div>` : '';
+  return `<li class="${q?'pr':''}${qv.length>=2?' hit':''}">${name}<button class="hb ${p.h}" data-h="${i}" title="Changer qui invite">${hostName(p.h)}</button>${withTxt}<div class="ch">${['y','m','n'].map(s=>`<button data-i="${i}" data-s="${s}" class="${p.s===s?'on':''}">${labels[s]}</button>`).join('')}<button class="af ${p.a?'on':''}" data-a="${i}" aria-pressed="${!!p.a}">${p.a?'After ✓':'After'}</button></div>${q ? `<button class="sm" data-u="${i}">Délier</button>` : `<button class="sm" data-l="${i}">Lier</button>`}<button class="del" data-d="${i}" aria-label="Retirer ${esc(p.name)}">×</button>${lk}</li>`;
+}
+
+const HASH = {y:'',m:'pas-sur',n:'invite-pas',after:'after'};
+const tabFromHash = () => ({'#after':'after','#pas-sur':'m','#invite-pas':'n'})[location.hash] || 'y';
+let tab = tabFromHash();
+function afterView(){
+  const out = [], seen = new Set();
+  people.forEach((p,i)=>{
+    if(!p.a || !(hostF==='all' || p.h===hostF) || seen.has(i)) return;
+    out.push([p,i]); seen.add(i);
+    const j = people.findIndex(o=>o.id===p.w);
+    if(j>=0 && people[j].a && (hostF==='all' || people[j].h===hostF) && !seen.has(j)){ out.push([people[j],j]); seen.add(j); }
+  });
+  return `<h2><i style="background:var(--aft)"></i>Invités à l'after <small>${out.length}</small></h2>` +
+    (out.length ? `<ul>${out.map(([p,i])=>{ const q = byId(p.w); return `<li class="${q?'pr':''}"><span class="nm">${esc(p.name)}</span>${q ? `<span class="with">Avec ${esc(q.name)} <em>${q.a?'à l\'after aussi':'pas à l\'after'}</em></span>` : ''}<span class="with">Invité par ${hostName(p.h)} · Soirée : <em class="s-${p.s}">${labels[p.s]}</em></span><button class="af on" data-a="${i}" aria-pressed="true">Retirer de l'after</button></li>`; }).join('')}</ul>` : `<p class="empty">Personne pour l'instant. Coche « After » sur les prénoms dans l'onglet La soirée.</p>`);
+}
+function render(){
+  const vis = p => hostF==='all' || p.h===hostF;
+  const c = {t:0,y:0,m:0,n:0};
+  people.filter(vis).forEach(p=>c[p.s]++);
+  const nv = people.filter(p=>p.h==='v').length, ni = people.length - nv;
+  fl.innerHTML = [['all','Tous',people.length],['v','Val',nv],['i','Inès',ni]].map(([k,t,n])=>`<button data-f="${k}" class="${hostF===k?'on':''}">${t}<b>${n}</b></button>`).join('');
+  cY.textContent=c.y; cM.textContent=c.m; cN.textContent=c.n; cT.textContent=c.t;
+  cA.textContent = people.filter(p=>p.a && vis(p)).length;
+  tY.textContent=c.y+c.t; tMb.textContent=c.m; tN.textContent=c.n;
+  tabs.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected', b.dataset.t===tab));
+  f.hidden = forB.hidden = dup.hidden = tab==='after';
+  copy.textContent = tab==='after' ? "Copier la liste de l'after" : `Copier la liste « ${labels[tab]} »`;
+  addB.title = 'Ajouté dans « '+(labels[tab]||'')+' »';
+  if(tab==='after'){ lists.innerHTML = afterView(); save(); return; }
+  lists.innerHTML = groups.map(([k,t,col])=>{
+    const out = [], seen = new Set();
+    people.forEach((p,i)=>{
+      if(p.s!==k || !vis(p) || !matches(p) || seen.has(i)) return;
+      out.push([p,i]); seen.add(i);
+      const j = people.findIndex(o=>o.id===p.w);
+      if(j>=0 && people[j].s===k && vis(people[j]) && matches(people[j]) && !seen.has(j)){ out.push([people[j],j]); seen.add(j); }
+    });
+    if(qv.length<2 && !(k===tab || (k==='t' && tab==='y'))) return '';
+    if((k==='t' || qv.length>=2) && !out.length) return '';
+    return `<h2><i style="background:${col}"></i>${t} <small>${out.length}</small></h2>` +
+      (out.length ? `<ul>${out.map(([p,i])=>row(p,i)).join('')}</ul>` : `<p class="empty">Personne pour l'instant.</p>`);
+  }).join('') || (qv.length>=2 ? `<p class="empty">Aucun nom qui ressemble à « ${esc(nom.value.trim())} ». Tu peux l'ajouter.</p>` : '');
+  save();
+}
+
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const v = nom.value.trim(); if(!v) return;
+  if(people.some(p=>norm(p.name)===norm(v))){ msg.textContent = v+' est déjà dans la liste.'; return; }
+  push(); const st = tab==='after' ? 'y' : tab; people.push({id:uid(),name:v,s:st,h:addHost}); nom.value=''; msg.textContent = v+' ajouté pour '+hostName(addHost)+', dans « '+labels[st]+' ».'; checkDup(); render(); nom.focus();
+});
+function checkDup(){
+  qv = tab==='after' ? '' : norm(nom.value);
+  dup.className=''; addB.disabled=false; addB.textContent='Ajouter';
+  const hits = qv.length>=2 ? people.filter(p=>matches(p) && (hostF==='all'||p.h===hostF)) : [];
+  const exact = qv.length>=2 && people.some(p=>norm(p.name)===qv);
+  if(exact){ addB.disabled = true; addB.textContent = 'Déjà là'; }
+  dup.innerHTML = qv.length<2 ? '' : exact ? '<b>Ce nom est déjà dans la liste, en surligné dessous.</b>' : hits.length ? `${hits.length} nom${hits.length>1?'s':''} qui ressemble${hits.length>1?'nt':''}, en surligné dessous. Vide le champ pour revoir toute la liste.` : '';
+  if(exact) dup.className='warn stop'; else if(hits.length) dup.className='warn';
+  render();
+}
+nom.addEventListener('input', checkDup);
+forB.addEventListener('click',e=>{ const b=e.target.closest('[data-fh]'); if(!b) return; addHost=b.dataset.fh; forB.querySelectorAll('[data-fh]').forEach(x=>x.classList.toggle('on',x===b)); nom.focus(); });
+fl.addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; hostF=b.dataset.f; render(); });
+function commit(){
+  const el = document.getElementById('ed'); if(editing<0 || !el) return;
+  const v = el.value.trim(), i = editing; editing = -1;
+  if(v && v!==people[i].name){
+    if(people.some((p,j)=>j!==i && p.name.toLowerCase()===v.toLowerCase())){ msg.textContent = v+' est déjà dans la liste.'; }
+    else { push(); people[i].name = v; msg.textContent=''; }
+  }
+  render();
+}
+lists.addEventListener('keydown',e=>{
+  if(e.target.id!=='ed') return;
+  if(e.key==='Enter'){ e.preventDefault(); commit(); }
+  if(e.key==='Escape'){ editing=-1; render(); }
+});
+lists.addEventListener('focusout',e=>{ if(e.target.id==='ed' && !e.relatedTarget?.dataset?.ok) setTimeout(commit,0); });
+lists.addEventListener('click',e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const d = b.dataset;
+  if(d.ok!==undefined){ commit(); return; }
+  if(d.e!==undefined){ commit(); linking=-1; editing = +d.e; render(); const el=document.getElementById('ed'); el.focus(); el.select(); return; }
+  if(editing>=0) commit();
+  if(d.l!==undefined){ linking = +d.l; render(); return; }
+  if(d.lc!==undefined){ linking = -1; render(); return; }
+  if(d.lo!==undefined){ const sel = document.getElementById('lk'); linking = -1; if(sel && sel.value!==''){ push(); link(people[+d.lo], people[+sel.value]); } render(); return; }
+  push();
+  if(d.h!==undefined){ const p = people[+d.h]; p.h = p.h==='i' ? 'v' : 'i'; }
+  else if(d.a!==undefined){ const p = people[+d.a]; p.a = !p.a; if(!p.a) delete p.a; }
+  else if(d.u!==undefined){ unlink(people[+d.u]); }
+  else if(d.d!==undefined){ unlink(people[+d.d]); people.splice(+d.d,1); linking=-1; }
+  else { const p = people[+d.i]; p.s = d.s; }
+  render();
+});
+undo.addEventListener('click',()=>{ if(!hist.length){ msg.textContent='Rien à annuler.'; return; } people = JSON.parse(hist.pop()); editing=-1; linking=-1; render(); msg.textContent='Annulé.'; });
+tabs.addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if(!b) return; tab=b.dataset.t; if(HASH[tab]) location.hash=HASH[tab]; else history.replaceState(null,'',location.pathname+location.search); editing=-1; linking=-1; msg.textContent=''; checkDup(); });
+addEventListener('hashchange',()=>{ if(location.hash.startsWith('#d=')){ checkImport(); return; } tab = tabFromHash(); checkDup(); });
+const SHARE_BASE = 'https://valentinvdv59.github.io/SurfCheckGwada/anniv/';
+const b64e = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d = t => decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
+function pack(){ return b64e(JSON.stringify({v:1,p:people.map(p=>[p.name,p.s,p.h,p.a?1:0,people.findIndex(o=>o.id===p.w)])})); }
+function unpack(code){
+  const o = JSON.parse(b64d(code)); if(!o || o.v!==1 || !Array.isArray(o.p)) throw 0;
+  const list = o.p.map(r=>({id:uid(),name:String(r[0]),s:['t','y','m','n'].includes(r[1])?r[1]:'y',h:r[2]==='i'?'i':'v',...(r[3]?{a:true}:{})}));
+  o.p.forEach((r,i)=>{ const j = r[4]; if(j>=0 && list[j] && j!==i) list[i].w = list[j].id; });
+  return list;
+}
+function checkImport(){
+  const m = location.hash.match(/^#d=([A-Za-z0-9_-]+)$/); if(!m) return;
+  let list; try{ list = unpack(m[1]); }catch(e){ msg.textContent='Le lien de partage est abîmé, demande-le à nouveau.'; return; }
+  imp.hidden = false;
+  imp.innerHTML = `<p><b>Liste partagée reçue : ${list.length} personnes.</b> Si tu la prends, elle remplace la liste de ce téléphone.</p><button class="btn" id="impOk">Prendre cette liste</button><button class="btn ghost" id="impNo">Garder la mienne</button>`;
+  const done = () => { imp.hidden = true; history.replaceState(null,'',location.pathname+location.search); };
+  impOk.onclick = () => { push(); people = list; seeded = SEED.slice(); PAIRS.forEach(([a,b])=>{ const k=a+'|'+b; if(!pairsDone.includes(k)) pairsDone.push(k); }); if(!pairsDone.includes('ALL_YES_1')) pairsDone.push('ALL_YES_1'); done(); render(); msg.textContent='Liste partagée récupérée.'; };
+  impNo.onclick = () => { done(); msg.textContent='Liste partagée ignorée.'; };
+}
+shareB.addEventListener('click',async()=>{
+  const url = SHARE_BASE + '#d=' + pack();
+  try{ await navigator.clipboard.writeText(url); msg.textContent='Lien copié. Colle-le dans WhatsApp.'; }catch(e){ msg.textContent='Copie impossible ici. Ouvre la page dans ton navigateur pour copier le lien.'; }
+});
+const label = p => { const q = byId(p.w); return (q ? `${p.name} (avec ${q.name})` : p.name) + ` · ${hostName(p.h)}`; };
+copy.addEventListener('click',async()=>{
+  if(tab==='after'){ const a = people.filter(p=>p.a && (hostF==='all'||p.h===hostF)).map(label); try{ await navigator.clipboard.writeText(`After (${a.length}) :\n${a.join('\n')||'personne'}`); msg.textContent='Liste de l\'after copiée.'; }catch(err){ msg.textContent='Copie impossible ici, fais un appui long sur les noms.'; } return; }
+  const l = people.filter(p=>p.s===tab && (hostF==='all'||p.h===hostF)).map(label);
+  const txt = `${labels[tab]} (${l.length}) :\n${l.join('\n')||'personne'}`;
+  try{ await navigator.clipboard.writeText(txt); msg.textContent='Liste « '+labels[tab]+' » copiée.'; }catch(err){ msg.textContent='Copie impossible ici, fais un appui long sur les noms.'; }
+});
+addEventListener('claude:export',e=>e.detail.setRows('#lists',people.map(p=>({Nom:p.name,Avec:byId(p.w)?.name||'',Statut:labels[p.s],After:p.a?'Oui':'','Invité par':hostName(p.h)}))));
+window.claude?.hot?.snapshot(()=>({people,seeded,pairsDone}));
+window.claude?.hot?.ready ? window.claude.hot.ready(load) : load(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
