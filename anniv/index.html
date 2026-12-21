@@ -95,6 +95,9 @@ li.hit{border-color:var(--maybe);box-shadow:0 0 0 2px var(--maybe)}
 #imp p{margin:0 0 10px}
 #imp .btn{margin:0 6px 6px 0}
 #imp .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+.tel{flex:1 0 100%;order:0;font-size:13px;margin-top:-8px;color:var(--sea);text-decoration:none}
+:root[data-theme=dark] .tel{color:#7fd6dc}
+.tel.none{color:var(--mut)}
 .del{min-height:40px;width:40px;border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:20px;border-radius:10px}
 .empty{color:var(--mut);font-size:14px;padding:4px 2px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
@@ -174,12 +177,13 @@ function push(){ hist.push(JSON.stringify(people)); if(hist.length>50) hist.shif
 function row(p,i){
   const q = byId(p.w);
   const name = i===editing
-    ? `<input class="ed" id="ed" value="${esc(p.name)}" aria-label="Modifier le nom"><button class="ok" data-ok="${i}">OK</button>`
+    ? `<input class="ed" id="ed" value="${esc(p.name)}" aria-label="Modifier le nom"><input class="ed" id="edt" value="${esc(p.tel||'')}" placeholder="Téléphone" inputmode="tel" aria-label="Téléphone"><button class="ok" data-ok="${i}">OK</button>`
     : `<button class="nm" data-e="${i}">${hl(p.name)} <span class="pen">modifier</span></button>`;
+  const telTxt = (i!==editing && p.tel) ? `<a class="tel" href="https://wa.me/${esc(p.tel.replace(/[^\d]/g,''))}" target="_blank" rel="noopener">${esc(p.tel)}</a>` : (i!==editing ? `<span class="tel none">pas de numéro</span>` : '');
   const withTxt = q ? `<span class="with">Avec ${esc(q.name)} <em class="s-${q.s}">${labels[q.s]}</em></span>` : '';
   const lk = i===linking
     ? `<div class="lk"><select id="lk" aria-label="Lier avec">${people.map((o,j)=>j!==i && !o.w ? `<option value="${j}">${esc(o.name)}</option>` : '').join('')}</select><button class="ok" data-lo="${i}">Lier</button><button class="sm" data-lc="1">Annuler</button></div>` : '';
-  return `<li class="${q?'pr':''}${qv.length>=2?' hit':''}">${name}<button class="hb ${p.h}" data-h="${i}" title="Changer qui invite">${hostName(p.h)}</button>${withTxt}<div class="ch">${['y','m','n'].map(s=>`<button data-i="${i}" data-s="${s}" class="${p.s===s?'on':''}">${labels[s]}</button>`).join('')}<button class="af ${p.a?'on':''}" data-a="${i}" aria-pressed="${!!p.a}">${p.a?'After ✓':'After'}</button></div>${q ? `<button class="sm" data-u="${i}">Délier</button>` : `<button class="sm" data-l="${i}">Lier</button>`}<button class="del" data-d="${i}" aria-label="Retirer ${esc(p.name)}">×</button>${lk}</li>`;
+  return `<li class="${q?'pr':''}${qv.length>=2?' hit':''}">${name}<button class="hb ${p.h}" data-h="${i}" title="Changer qui invite">${hostName(p.h)}</button>${telTxt}${withTxt}<div class="ch">${['y','m','n'].map(s=>`<button data-i="${i}" data-s="${s}" class="${p.s===s?'on':''}">${labels[s]}</button>`).join('')}<button class="af ${p.a?'on':''}" data-a="${i}" aria-pressed="${!!p.a}">${p.a?'After ✓':'After'}</button></div>${q ? `<button class="sm" data-u="${i}">Délier</button>` : `<button class="sm" data-l="${i}">Lier</button>`}<button class="del" data-d="${i}" aria-label="Retirer ${esc(p.name)}">×</button>${lk}</li>`;
 }
 
 const HASH = {y:'',m:'pas-sur',n:'invite-pas',after:'after'};
@@ -248,6 +252,7 @@ fl.addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) re
 function commit(){
   const el = document.getElementById('ed'); if(editing<0 || !el) return;
   const v = el.value.trim(), i = editing; editing = -1;
+  const et = document.getElementById('edt'); if(et){ const tv = et.value.trim(); if(tv !== (people[i].tel||'')){ push(); if(tv) people[i].tel = tv; else delete people[i].tel; } }
   if(v && v!==people[i].name){
     if(people.some((p,j)=>j!==i && p.name.toLowerCase()===v.toLowerCase())){ msg.textContent = v+' est déjà dans la liste.'; }
     else { push(); people[i].name = v; msg.textContent=''; }
@@ -255,11 +260,11 @@ function commit(){
   render();
 }
 lists.addEventListener('keydown',e=>{
-  if(e.target.id!=='ed') return;
+  if(e.target.id!=='ed' && e.target.id!=='edt') return;
   if(e.key==='Enter'){ e.preventDefault(); commit(); }
   if(e.key==='Escape'){ editing=-1; render(); }
 });
-lists.addEventListener('focusout',e=>{ if(e.target.id==='ed' && !e.relatedTarget?.dataset?.ok) setTimeout(commit,0); });
+lists.addEventListener('focusout',e=>{ if((e.target.id==='ed'||e.target.id==='edt') && !(e.relatedTarget && (e.relatedTarget.dataset?.ok!==undefined || e.relatedTarget.id==='ed' || e.relatedTarget.id==='edt'))) setTimeout(commit,0); });
 lists.addEventListener('click',e=>{
   const b = e.target.closest('button'); if(!b) return;
   const d = b.dataset;
@@ -284,6 +289,8 @@ const API = 'https://val-ines.valentin-vandevelde.workers.dev/api/list';
 const APP_URL = 'https://val-ines.valentin-vandevelde.workers.dev/';
 const canSync = (()=>{ try{ return /workers\.dev$|github\.io$/.test(location.hostname); }catch(e){ return false; } })();
 let srvV = null, lastSent = '', syncT = 0, busy = false;
+let KEYV = ''; try{ const k = new URLSearchParams(location.search).get('k'); if(k){ localStorage.setItem('vi-key', k); } KEYV = k || localStorage.getItem('vi-key') || ''; }catch(e){}
+const HDR = () => ({'content-type':'application/json','x-key':KEYV});
 const snap = () => JSON.stringify(people);
 function setSy(ok, txt){ sy.hidden = false; sy.className = ok ? '' : 'off'; sy.innerHTML = '<b></b>'+esc(txt); }
 function adopt(d, v){
@@ -309,7 +316,7 @@ async function pushSync(){
   const s = snap(); if(s===lastSent) return;
   busy = true;
   try{
-    const r = await fetch(API,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({v:srvV,data:{people}})});
+    const r = await fetch(API,{method:'PUT',headers:HDR(),body:JSON.stringify({v:srvV,data:{people}})});
     const j = await r.json();
     if(r.ok){ srvV = j.v; lastSent = s; setSy(true,'Liste partagée, à jour'); }
     else if(r.status===409 && j.data){ const merged = merge(lastSent, people, j.data.people); adopt({people:merged}, j.v); lastSent = JSON.stringify(j.data.people); busy = false; schedSync(); return; }
@@ -321,7 +328,7 @@ async function pullSync(first){
   if(!canSync || busy) return;
   if(!first && (editing>=0 || linking>=0 || document.hidden)) return;
   try{
-    const r = await fetch(API,{cache:'no-store'}); const j = await r.json();
+    const r = await fetch(API,{cache:'no-store',headers:HDR()}); if(r.status===401){ setSy(false,'Lien incomplet : demande à Valentin ou Inès le lien complet de la liste'); return; } const j = await r.json();
     if(first){
       if(j.data && Array.isArray(j.data.people)) adopt(j.data, j.v);
       else { srvV = j.v; lastSent = ''; schedSync(); }
@@ -336,10 +343,10 @@ if(canSync){ setSy(true,'Connexion à la liste partagée…'); setInterval(()=>p
 const SHARE_BASE = APP_URL;
 const b64e = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d = t => decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
-function pack(){ return b64e(JSON.stringify({v:1,p:people.map(p=>[p.name,p.s,p.h,p.a?1:0,people.findIndex(o=>o.id===p.w)])})); }
+function pack(){ return b64e(JSON.stringify({v:1,p:people.map(p=>[p.name,p.s,p.h,p.a?1:0,people.findIndex(o=>o.id===p.w),p.tel||''])})); }
 function unpack(code){
   const o = JSON.parse(b64d(code)); if(!o || o.v!==1 || !Array.isArray(o.p)) throw 0;
-  const list = o.p.map(r=>({id:uid(),name:String(r[0]),s:['t','y','m','n'].includes(r[1])?r[1]:'y',h:r[2]==='i'?'i':'v',...(r[3]?{a:true}:{})}));
+  const list = o.p.map(r=>({id:uid(),name:String(r[0]),s:['t','y','m','n'].includes(r[1])?r[1]:'y',h:r[2]==='i'?'i':'v',...(r[3]?{a:true}:{}),...(r[5]?{tel:String(r[5])}:{})}));
   o.p.forEach((r,i)=>{ const j = r[4]; if(j>=0 && list[j] && j!==i) list[i].w = list[j].id; });
   return list;
 }
@@ -349,11 +356,11 @@ function checkImport(){
   imp.hidden = false;
   imp.innerHTML = `<p><b>Liste partagée reçue : ${list.length} personnes.</b> Si tu la prends, elle remplace la liste de ce téléphone.</p><button class="btn" id="impOk">Prendre cette liste</button><button class="btn ghost" id="impNo">Garder la mienne</button>`;
   const done = () => { imp.hidden = true; history.replaceState(null,'',location.pathname+location.search); };
-  impOk.onclick = () => { push(); people = list; seeded = SEED.slice(); PAIRS.forEach(([a,b])=>{ const k=a+'|'+b; if(!pairsDone.includes(k)) pairsDone.push(k); }); if(!pairsDone.includes('ALL_YES_1')) pairsDone.push('ALL_YES_1'); done(); render(); msg.textContent='Liste partagée récupérée.'; };
+  impOk.onclick = () => { push(); const tm = new Map(people.filter(p=>p.tel).map(p=>[norm(p.name),p.tel])); list.forEach(p=>{ if(!p.tel && tm.has(norm(p.name))) p.tel = tm.get(norm(p.name)); }); people = list; seeded = SEED.slice(); PAIRS.forEach(([a,b])=>{ const k=a+'|'+b; if(!pairsDone.includes(k)) pairsDone.push(k); }); if(!pairsDone.includes('ALL_YES_1')) pairsDone.push('ALL_YES_1'); done(); render(); msg.textContent='Liste partagée récupérée.'; };
   impNo.onclick = () => { done(); msg.textContent='Liste partagée ignorée.'; };
 }
 shareB.addEventListener('click',async()=>{
-  const url = (canSync && srvV!==null) ? APP_URL : APP_URL + '#d=' + pack();
+  const url = (canSync && srvV!==null) ? APP_URL + '?k=' + encodeURIComponent(KEYV) : APP_URL + (KEYV ? '?k=' + encodeURIComponent(KEYV) : '') + '#d=' + pack();
   try{ await navigator.clipboard.writeText(url); msg.textContent='Lien copié. Colle-le dans WhatsApp.'; }catch(e){ msg.textContent='Copie impossible ici. Ouvre la page dans ton navigateur pour copier le lien.'; }
 });
 const label = p => { const q = byId(p.w); return (q ? `${p.name} (avec ${q.name})` : p.name) + ` · ${hostName(p.h)}`; };
@@ -363,7 +370,7 @@ copy.addEventListener('click',async()=>{
   const txt = `${labels[tab]} (${l.length}) :\n${l.join('\n')||'personne'}`;
   try{ await navigator.clipboard.writeText(txt); msg.textContent='Liste « '+labels[tab]+' » copiée.'; }catch(err){ msg.textContent='Copie impossible ici, fais un appui long sur les noms.'; }
 });
-addEventListener('claude:export',e=>e.detail.setRows('#lists',people.map(p=>({Nom:p.name,Avec:byId(p.w)?.name||'',Statut:labels[p.s],After:p.a?'Oui':'','Invité par':hostName(p.h)}))));
+addEventListener('claude:export',e=>e.detail.setRows('#lists',people.map(p=>({Nom:p.name,Avec:byId(p.w)?.name||'',Statut:labels[p.s],After:p.a?'Oui':'','Invité par':hostName(p.h),'Téléphone':p.tel||''}))));
 window.claude?.hot?.snapshot(()=>({people,seeded,pairsDone}));
 window.claude?.hot?.ready ? window.claude.hot.ready(load) : load(window.claude?.hot?.data ?? {});
 }
