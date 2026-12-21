@@ -354,7 +354,14 @@ function checkImport(){
   const m = location.hash.match(/^#d=([A-Za-z0-9_-]+)$/); if(!m) return;
   let list; try{ list = unpack(m[1]); }catch(e){ msg.textContent='Le lien de partage est abîmé, demande-le à nouveau.'; return; }
   imp.hidden = false;
-  imp.innerHTML = `<p><b>Liste partagée reçue : ${list.length} personnes.</b> Si tu la prends, elle remplace la liste de ce téléphone.</p><button class="btn" id="impOk">Prendre cette liste</button><button class="btn ghost" id="impNo">Garder la mienne</button>`;
+  const have = new Set(people.map(p=>norm(p.name)));
+  const missing = list.filter(p=>!have.has(norm(p.name)));
+  imp.innerHTML = `<p><b>Liste reçue : ${list.length} personnes, dont ${missing.length} qui ne sont pas encore ici.</b></p>${missing.length?`<button class="btn" id="impAdd">Ajouter les ${missing.length} noms manquants</button>`:''}<button class="btn ghost" id="impOk">Remplacer toute la liste</button><button class="btn ghost" id="impNo">Ne rien faire</button>`;
+  const ia = document.getElementById('impAdd');
+  if(ia) ia.onclick = () => { push(); const idmap = new Map(); missing.forEach(p=>{ const np = {...p, id:uid()}; idmap.set(p.id, np.id); people.push(np); });
+    people.forEach(p=>{ if(p.w && idmap.has(p.w)) p.w = idmap.get(p.w); });
+    people.forEach(p=>{ if(p.w && !people.some(o=>o.id===p.w)){ const src = list.find(o=>o.id===p.w); const tgt = src && people.find(o=>norm(o.name)===norm(src.name)); if(tgt && !tgt.w){ p.w = tgt.id; tgt.w = p.id; } else delete p.w; } });
+    imp.hidden = true; history.replaceState(null,'',location.pathname+location.search); render(); msg.textContent = missing.length+' noms ajoutés.'; };
   const done = () => { imp.hidden = true; history.replaceState(null,'',location.pathname+location.search); };
   impOk.onclick = () => { push(); const tm = new Map(people.filter(p=>p.tel).map(p=>[norm(p.name),p.tel])); list.forEach(p=>{ if(!p.tel && tm.has(norm(p.name))) p.tel = tm.get(norm(p.name)); }); people = list; seeded = SEED.slice(); PAIRS.forEach(([a,b])=>{ const k=a+'|'+b; if(!pairsDone.includes(k)) pairsDone.push(k); }); if(!pairsDone.includes('ALL_YES_1')) pairsDone.push('ALL_YES_1'); done(); render(); msg.textContent='Liste partagée récupérée.'; };
   impNo.onclick = () => { done(); msg.textContent='Liste partagée ignorée.'; };
