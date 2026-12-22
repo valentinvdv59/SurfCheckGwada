@@ -193,7 +193,7 @@ const coll = new Intl.Collator('fr',{sensitivity:'base',numeric:true});
 const sorted = () => people.map((p,i)=>[p,i]).sort((a,b)=>coll.compare(a[0].name,b[0].name));
 let ntq = '';
 function afterView(){
-  const out = sorted().filter(([p])=>p.a && (hostF==='all' || p.h===hostF));
+  const out = sorted().filter(([p])=>p.a && p.s!=='n' && (hostF==='all' || p.h===hostF));
   return `<h2><i style="background:var(--aft)"></i>Invités à l'after <small>${out.length}</small></h2>` +
     (out.length ? `<ul>${out.map(([p,i])=>{ const q = byId(p.w); return `<li class="${q?'pr':''}"><span class="nm">${esc(p.name)}</span>${q ? `<span class="with">Avec ${esc(q.name)} <em>${q.a?'à l\'after aussi':'pas à l\'after'}</em></span>` : ''}<span class="with">Invité par ${hostName(p.h)} · Soirée : <em class="s-${p.s}">${labels[p.s]}</em></span><button class="af on" data-a="${i}" aria-pressed="true">Retirer de l'after</button></li>`; }).join('')}</ul>` : `<p class="empty">Personne pour l'instant. Coche « After » sur les prénoms dans l'onglet La soirée.</p>`);
 }
@@ -204,15 +204,15 @@ function render(){
   const nv = people.filter(p=>p.h==='v').length, ni = people.length - nv;
   fl.innerHTML = [['all','Tous',people.length],['v','Val',nv],['i','Inès',ni]].map(([k,t,n])=>`<button data-f="${k}" class="${hostF===k?'on':''}">${t}<b>${n}</b></button>`).join('');
   cY.textContent=c.y; cM.textContent=c.m; cN.textContent=c.n; cT.textContent=c.t;
-  cA.textContent = people.filter(p=>p.a && vis(p)).length;
+  cA.textContent = people.filter(p=>p.a && p.s!=='n' && vis(p)).length;
   tY.textContent=c.y+c.t; tMb.textContent=c.m; tN.textContent=c.n;
   tabs.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected', b.dataset.t===tab));
-  tT.textContent = people.filter(p=>!p.tel && vis(p)).length;
+  tT.textContent = people.filter(p=>!p.tel && p.s!=='n' && vis(p)).length;
   f.hidden = forB.hidden = dup.hidden = (tab==='after' || tab==='notel');
   copy.textContent = tab==='after' ? "Copier la liste de l'after" : tab==='notel' ? 'Copier les noms sans numéro' : `Copier la liste « ${labels[tab]} »`;
   addB.title = 'Ajouté dans « '+(labels[tab]||'')+' »';
   if(tab==='after'){ lists.innerHTML = afterView(); save(); return; }
-  if(tab==='notel'){ const L = sorted().filter(([p])=>!p.tel && vis(p));
+  if(tab==='notel'){ const L = sorted().filter(([p])=>!p.tel && p.s!=='n' && vis(p));
     lists.innerHTML = `<input class="ed" id="ntq" type="search" placeholder="Taper un nom pour le retrouver" aria-label="Chercher un nom sans numéro" value="${esc(ntq)}" style="width:100%;margin:0 0 6px"><h2><i style="background:var(--mut)"></i>Sans numéro <small id="ntc">${L.length}</small></h2>` + (L.length ? `<ul>${L.map(([p,i])=>{ const q = byId(p.w); return `<li data-n="${esc(norm(p.name))}"><span class="nm">${esc(p.name)}</span><button class="hb ${p.h}" data-h="${i}">${hostName(p.h)}</button><span class="with">${labels[p.s]}${p.a?' · After':''}${q?' · avec '+esc(q.name):''}</span><div class="lk"><input class="ed" id="qt${i}" data-qt="${i}" placeholder="+590 690 00 00 00" inputmode="tel" aria-label="Numéro de ${esc(p.name)}"><button class="ok" data-qtok="${i}">Ajouter</button></div></li>`; }).join('')}</ul>` : `<p class="empty">Tout le monde a un numéro.</p>`);
     filterNt(); save(); return; }
   lists.innerHTML = groups.map(([k,t,col])=>{
@@ -372,8 +372,8 @@ shareB.addEventListener('click',async()=>{
 });
 const label = p => { const q = byId(p.w); return (q ? `${p.name} (avec ${q.name})` : p.name) + ` · ${hostName(p.h)}`; };
 copy.addEventListener('click',async()=>{
-  if(tab==='notel'){ const a = people.filter(p=>!p.tel && (hostF==='all'||p.h===hostF)).map(p=>p.name+' · '+hostName(p.h)); try{ await navigator.clipboard.writeText(`Sans numéro (${a.length}) :\n${a.join('\n')||'personne'}`); msg.textContent='Liste copiée.'; }catch(err){ msg.textContent='Copie impossible ici.'; } return; }
-  if(tab==='after'){ const a = people.filter(p=>p.a && (hostF==='all'||p.h===hostF)).map(label); try{ await navigator.clipboard.writeText(`After (${a.length}) :\n${a.join('\n')||'personne'}`); msg.textContent='Liste de l\'after copiée.'; }catch(err){ msg.textContent='Copie impossible ici, fais un appui long sur les noms.'; } return; }
+  if(tab==='notel'){ const a = people.filter(p=>!p.tel && p.s!=='n' && (hostF==='all'||p.h===hostF)).map(p=>p.name+' · '+hostName(p.h)); try{ await navigator.clipboard.writeText(`Sans numéro (${a.length}) :\n${a.join('\n')||'personne'}`); msg.textContent='Liste copiée.'; }catch(err){ msg.textContent='Copie impossible ici.'; } return; }
+  if(tab==='after'){ const a = people.filter(p=>p.a && p.s!=='n' && (hostF==='all'||p.h===hostF)).map(label); try{ await navigator.clipboard.writeText(`After (${a.length}) :\n${a.join('\n')||'personne'}`); msg.textContent='Liste de l\'after copiée.'; }catch(err){ msg.textContent='Copie impossible ici, fais un appui long sur les noms.'; } return; }
   const l = people.filter(p=>p.s===tab && (hostF==='all'||p.h===hostF)).map(label);
   const txt = `${labels[tab]} (${l.length}) :\n${l.join('\n')||'personne'}`;
   try{ await navigator.clipboard.writeText(txt); msg.textContent='Liste « '+labels[tab]+' » copiée.'; }catch(err){ msg.textContent='Copie impossible ici, fais un appui long sur les noms.'; }
