@@ -189,14 +189,11 @@ function row(p,i){
 const HASH = {y:'',m:'pas-sur',n:'invite-pas',after:'after',notel:'sans-numero'};
 const tabFromHash = () => ({'#after':'after','#pas-sur':'m','#invite-pas':'n','#sans-numero':'notel'})[location.hash] || 'y';
 let tab = tabFromHash();
+const coll = new Intl.Collator('fr',{sensitivity:'base',numeric:true});
+const sorted = () => people.map((p,i)=>[p,i]).sort((a,b)=>coll.compare(a[0].name,b[0].name));
+let ntq = '';
 function afterView(){
-  const out = [], seen = new Set();
-  people.forEach((p,i)=>{
-    if(!p.a || !(hostF==='all' || p.h===hostF) || seen.has(i)) return;
-    out.push([p,i]); seen.add(i);
-    const j = people.findIndex(o=>o.id===p.w);
-    if(j>=0 && people[j].a && (hostF==='all' || people[j].h===hostF) && !seen.has(j)){ out.push([people[j],j]); seen.add(j); }
-  });
+  const out = sorted().filter(([p])=>p.a && (hostF==='all' || p.h===hostF));
   return `<h2><i style="background:var(--aft)"></i>Invités à l'after <small>${out.length}</small></h2>` +
     (out.length ? `<ul>${out.map(([p,i])=>{ const q = byId(p.w); return `<li class="${q?'pr':''}"><span class="nm">${esc(p.name)}</span>${q ? `<span class="with">Avec ${esc(q.name)} <em>${q.a?'à l\'after aussi':'pas à l\'after'}</em></span>` : ''}<span class="with">Invité par ${hostName(p.h)} · Soirée : <em class="s-${p.s}">${labels[p.s]}</em></span><button class="af on" data-a="${i}" aria-pressed="true">Retirer de l'after</button></li>`; }).join('')}</ul>` : `<p class="empty">Personne pour l'instant. Coche « After » sur les prénoms dans l'onglet La soirée.</p>`);
 }
@@ -215,17 +212,11 @@ function render(){
   copy.textContent = tab==='after' ? "Copier la liste de l'after" : tab==='notel' ? 'Copier les noms sans numéro' : `Copier la liste « ${labels[tab]} »`;
   addB.title = 'Ajouté dans « '+(labels[tab]||'')+' »';
   if(tab==='after'){ lists.innerHTML = afterView(); save(); return; }
-  if(tab==='notel'){ const L = people.map((p,i)=>[p,i]).filter(([p])=>!p.tel && vis(p));
-    lists.innerHTML = `<h2><i style="background:var(--mut)"></i>Sans numéro <small>${L.length}</small></h2>` + (L.length ? `<ul>${L.map(([p,i])=>{ const q = byId(p.w); return `<li><span class="nm">${esc(p.name)}</span><button class="hb ${p.h}" data-h="${i}">${hostName(p.h)}</button><span class="with">${labels[p.s]}${p.a?' · After':''}${q?' · avec '+esc(q.name):''}</span><div class="lk"><input class="ed" id="qt${i}" data-qt="${i}" placeholder="+590 690 00 00 00" inputmode="tel" aria-label="Numéro de ${esc(p.name)}"><button class="ok" data-qtok="${i}">Ajouter</button></div></li>`; }).join('')}</ul>` : `<p class="empty">Tout le monde a un numéro.</p>`);
-    save(); return; }
+  if(tab==='notel'){ const L = sorted().filter(([p])=>!p.tel && vis(p));
+    lists.innerHTML = `<input class="ed" id="ntq" type="search" placeholder="Taper un nom pour le retrouver" aria-label="Chercher un nom sans numéro" value="${esc(ntq)}" style="width:100%;margin:0 0 6px"><h2><i style="background:var(--mut)"></i>Sans numéro <small id="ntc">${L.length}</small></h2>` + (L.length ? `<ul>${L.map(([p,i])=>{ const q = byId(p.w); return `<li data-n="${esc(norm(p.name))}"><span class="nm">${esc(p.name)}</span><button class="hb ${p.h}" data-h="${i}">${hostName(p.h)}</button><span class="with">${labels[p.s]}${p.a?' · After':''}${q?' · avec '+esc(q.name):''}</span><div class="lk"><input class="ed" id="qt${i}" data-qt="${i}" placeholder="+590 690 00 00 00" inputmode="tel" aria-label="Numéro de ${esc(p.name)}"><button class="ok" data-qtok="${i}">Ajouter</button></div></li>`; }).join('')}</ul>` : `<p class="empty">Tout le monde a un numéro.</p>`);
+    filterNt(); save(); return; }
   lists.innerHTML = groups.map(([k,t,col])=>{
-    const out = [], seen = new Set();
-    people.forEach((p,i)=>{
-      if(p.s!==k || !vis(p) || !matches(p) || seen.has(i)) return;
-      out.push([p,i]); seen.add(i);
-      const j = people.findIndex(o=>o.id===p.w);
-      if(j>=0 && people[j].s===k && vis(people[j]) && matches(people[j]) && !seen.has(j)){ out.push([people[j],j]); seen.add(j); }
-    });
+    const out = sorted().filter(([p])=>p.s===k && vis(p) && matches(p));
     if(qv.length<2 && !(k===tab || (k==='t' && tab==='y'))) return '';
     if((k==='t' || qv.length>=2) && !out.length) return '';
     return `<h2><i style="background:${col}"></i>${t} <small>${out.length}</small></h2>` +
@@ -263,6 +254,8 @@ function commit(){
   }
   render();
 }
+function filterNt(){ const q = norm(ntq); let n = 0; lists.querySelectorAll('li[data-n]').forEach(li=>{ const ok = !q || (' '+li.dataset.n.replace(/[-'(]/g,' ')).includes(' '+q); li.hidden = !ok; if(ok) n++; }); const c = document.getElementById('ntc'); if(c) c.textContent = n; }
+lists.addEventListener('input',e=>{ if(e.target.id==='ntq'){ ntq = e.target.value; filterNt(); } });
 function addTel(i){ const el = document.getElementById('qt'+i); const v = el && el.value.trim(); if(!v) return; push(); people[i].tel = v; msg.textContent = 'Numéro ajouté pour '+people[i].name+'.'; render(); }
 lists.addEventListener('keydown',e=>{
   if(e.target.dataset && e.target.dataset.qt!==undefined){ if(e.key==='Enter'){ e.preventDefault(); addTel(+e.target.dataset.qt); } return; }
