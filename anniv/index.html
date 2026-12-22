@@ -99,6 +99,7 @@ li.hit{border-color:var(--maybe);box-shadow:0 0 0 2px var(--maybe)}
 :root[data-theme=dark] .tel{color:#7fd6dc}
 .tel.none{color:var(--mut)}
 .vb{min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--yes);background:transparent;color:var(--yes);font-weight:600;cursor:pointer}
+.xb{min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--no);background:transparent;color:var(--no);font-weight:600;cursor:pointer}
 .vb.on{background:var(--yes);color:#fff}
 li.vok{border-color:var(--yes)}
 .del{min-height:40px;width:40px;border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:20px;border-radius:10px}
@@ -217,10 +218,10 @@ function render(){
   addB.title = 'Ajouté dans « '+(labels[tab]||'')+' »';
   if(tab==='after'){ lists.innerHTML = afterView(); save(); return; }
   if(tab==='verif'){ const L = sorted().filter(([p])=>p.tel && p.s!=='n' && vis(p)); const nok = L.filter(([p])=>!p.ok).length;
-    lists.innerHTML = `<p class="hint">Vérifie que chaque numéro correspond bien à la bonne personne, puis coche. ${nok} à vérifier sur ${L.length}.</p><ul>${L.map(([p,i])=>`<li class="${p.ok?'vok':''}"><span class="nm">${esc(p.name)}</span><button class="hb ${p.h}" data-h="${i}">${hostName(p.h)}</button><span class="with"><a class="tel" style="margin:0" href="https://wa.me/${esc(p.tel.replace(/[^\d]/g,''))}" target="_blank" rel="noopener">${esc(p.tel)}</a> · pris sur : <b>${esc(p.src||'ajouté à la main')}</b></span><button class="vb ${p.ok?'on':''}" data-ok2="${i}" aria-pressed="${!!p.ok}">${p.ok?'✓ Vérifié':'Vérifier'}</button></li>`).join('')}</ul>`;
+    lists.innerHTML = `<p class="hint">Vérifie que chaque numéro correspond bien à la bonne personne, puis coche. ${nok} à vérifier sur ${L.length}.</p><ul>${L.map(([p,i])=>`<li class="${p.ok?'vok':''}"><span class="nm">${esc(p.name)}</span><button class="hb ${p.h}" data-h="${i}">${hostName(p.h)}</button><span class="with"><a class="tel" style="margin:0" href="https://wa.me/${esc(p.tel.replace(/[^\d]/g,''))}" target="_blank" rel="noopener">${esc(p.tel)}</a> · pris sur : <b>${esc(p.src||'ajouté à la main')}</b></span><button class="vb ${p.ok?'on':''}" data-ok2="${i}" aria-pressed="${!!p.ok}">${p.ok?'✓ Vérifié':'✓ C\'est le bon'}</button><button class="xb" data-bad="${i}">✗ Pas le bon</button></li>`).join('')}</ul>`;
     save(); return; }
   if(tab==='notel'){ const L = sorted().filter(([p])=>!p.tel && p.s!=='n' && vis(p));
-    lists.innerHTML = `<input class="ed" id="ntq" type="search" placeholder="Taper un nom pour le retrouver" aria-label="Chercher un nom sans numéro" value="${esc(ntq)}" style="width:100%;margin:0 0 6px"><h2><i style="background:var(--mut)"></i>Sans numéro <small id="ntc">${L.length}</small></h2>` + (L.length ? `<ul>${L.map(([p,i])=>{ const q = byId(p.w); return `<li data-n="${esc(norm(p.name))}"><span class="nm">${esc(p.name)}</span><button class="hb ${p.h}" data-h="${i}">${hostName(p.h)}</button><span class="with">${labels[p.s]}${p.a?' · After':''}${q?' · avec '+esc(q.name):''}</span><div class="lk"><input class="ed" id="qt${i}" data-qt="${i}" placeholder="+590 690 00 00 00" inputmode="tel" aria-label="Numéro de ${esc(p.name)}"><button class="ok" data-qtok="${i}">Ajouter</button></div></li>`; }).join('')}</ul>` : `<p class="empty">Tout le monde a un numéro.</p>`);
+    lists.innerHTML = `<input class="ed" id="ntq" type="search" placeholder="Taper un nom pour le retrouver" aria-label="Chercher un nom sans numéro" value="${esc(ntq)}" style="width:100%;margin:0 0 6px"><h2><i style="background:var(--mut)"></i>Sans numéro <small id="ntc">${L.length}</small></h2>` + (L.length ? `<ul>${L.map(([p,i])=>{ const q = byId(p.w); return `<li data-n="${esc(norm(p.name))}"><span class="nm">${esc(p.name)}</span><button class="hb ${p.h}" data-h="${i}">${hostName(p.h)}</button><span class="with">${labels[p.s]}${p.a?' · After':''}${q?' · avec '+esc(q.name):''}${p.badTel?' · <b style="color:var(--no)">mauvais numéro retiré : '+esc(p.badTel)+'</b>':''}</span><div class="lk"><input class="ed" id="qt${i}" data-qt="${i}" placeholder="+590 690 00 00 00" inputmode="tel" aria-label="Numéro de ${esc(p.name)}"><button class="ok" data-qtok="${i}">Ajouter</button></div></li>`; }).join('')}</ul>` : `<p class="empty">Tout le monde a un numéro.</p>`);
     filterNt(); save(); return; }
   lists.innerHTML = groups.map(([k,t,col])=>{
     const out = sorted().filter(([p])=>p.s===k && vis(p) && matches(p));
@@ -263,7 +264,7 @@ function commit(){
 }
 function filterNt(){ const q = norm(ntq); let n = 0; lists.querySelectorAll('li[data-n]').forEach(li=>{ const ok = !q || (' '+li.dataset.n.replace(/[-'(]/g,' ')).includes(' '+q); li.hidden = !ok; if(ok) n++; }); const c = document.getElementById('ntc'); if(c) c.textContent = n; }
 lists.addEventListener('input',e=>{ if(e.target.id==='ntq'){ ntq = e.target.value; filterNt(); } });
-function addTel(i){ const el = document.getElementById('qt'+i); const v = el && el.value.trim(); if(!v) return; push(); people[i].tel = v; delete people[i].ok; people[i].src = 'ajouté à la main'; msg.textContent = 'Numéro ajouté pour '+people[i].name+'.'; render(); }
+function addTel(i){ const el = document.getElementById('qt'+i); const v = el && el.value.trim(); if(!v) return; push(); people[i].tel = v; delete people[i].ok; delete people[i].badTel; people[i].src = 'ajouté à la main'; msg.textContent = 'Numéro ajouté pour '+people[i].name+'.'; render(); }
 lists.addEventListener('keydown',e=>{
   if(e.target.dataset && e.target.dataset.qt!==undefined){ if(e.key==='Enter'){ e.preventDefault(); addTel(+e.target.dataset.qt); } return; }
   if(e.target.id!=='ed' && e.target.id!=='edt') return;
@@ -274,6 +275,7 @@ lists.addEventListener('focusout',e=>{ if((e.target.id==='ed'||e.target.id==='ed
 lists.addEventListener('click',e=>{
   const b = e.target.closest('button'); if(!b) return;
   const d = b.dataset;
+  if(d.bad!==undefined){ push(); const p = people[+d.bad]; p.badTel = p.tel; delete p.tel; delete p.ok; delete p.src; msg.textContent = 'Numéro retiré pour '+p.name+' : il passe dans « Sans numéro ».'; render(); return; }
   if(d.ok2!==undefined){ push(); const p = people[+d.ok2]; p.ok = !p.ok; if(!p.ok) delete p.ok; render(); return; }
   if(d.qtok!==undefined){ addTel(+d.qtok); return; }
   if(d.ok!==undefined){ commit(); return; }
