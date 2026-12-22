@@ -98,12 +98,15 @@ li.hit{border-color:var(--maybe);box-shadow:0 0 0 2px var(--maybe)}
 .tel{flex:1 0 100%;order:0;font-size:13px;margin-top:-8px;color:var(--sea);text-decoration:none}
 :root[data-theme=dark] .tel{color:#7fd6dc}
 .tel.none{color:var(--mut)}
+.vb{min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--yes);background:transparent;color:var(--yes);font-weight:600;cursor:pointer}
+.vb.on{background:var(--yes);color:#fff}
+li.vok{border-color:var(--yes)}
 .del{min-height:40px;width:40px;border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:20px;border-radius:10px}
 .empty{color:var(--mut);font-size:14px;padding:4px 2px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
 #msg{color:var(--yes);font-size:14px;margin-top:8px;min-height:20px}
 </style>
-<nav class="tabs" role="tablist" id="tabs"><button data-t="y" role="tab">J'invite <b id="tY">0</b></button><button data-t="m" role="tab">Pas sûr <b id="tMb">0</b></button><button data-t="n" role="tab">J'invite pas <b id="tN">0</b></button><button data-t="after" role="tab">After <b id="cA">0</b></button><button data-t="notel" role="tab">Sans numéro <b id="tT">0</b></button></nav>
+<nav class="tabs" role="tablist" id="tabs"><button data-t="y" role="tab">J'invite <b id="tY">0</b></button><button data-t="m" role="tab">Pas sûr <b id="tMb">0</b></button><button data-t="n" role="tab">J'invite pas <b id="tN">0</b></button><button data-t="after" role="tab">After <b id="cA">0</b></button><button data-t="notel" role="tab">Sans numéro <b id="tT">0</b></button><button data-t="verif" role="tab">Vérif numéros <b id="tV">0</b></button></nav>
 <main>
 <form id="f"><input id="nom" placeholder="Ajouter un prénom" autocomplete="off" aria-label="Prénom à ajouter"><button class="btn" id="addB">Ajouter</button></form>
 <div class="for" id="forB">Ajouter pour : <button type="button" class="v" data-fh="v">Val</button><button type="button" class="i on" data-fh="i">Inès</button></div>
@@ -186,8 +189,8 @@ function row(p,i){
   return `<li class="${q?'pr':''}${qv.length>=2?' hit':''}">${name}<button class="hb ${p.h}" data-h="${i}" title="Changer qui invite">${hostName(p.h)}</button>${telTxt}${withTxt}<div class="ch">${['y','m','n'].map(s=>`<button data-i="${i}" data-s="${s}" class="${p.s===s?'on':''}">${labels[s]}</button>`).join('')}<button class="af ${p.a?'on':''}" data-a="${i}" aria-pressed="${!!p.a}">${p.a?'After ✓':'After'}</button></div>${q ? `<button class="sm" data-u="${i}">Délier</button>` : `<button class="sm" data-l="${i}">Lier</button>`}<button class="del" data-d="${i}" aria-label="Retirer ${esc(p.name)}">×</button>${lk}</li>`;
 }
 
-const HASH = {y:'',m:'pas-sur',n:'invite-pas',after:'after',notel:'sans-numero'};
-const tabFromHash = () => ({'#after':'after','#pas-sur':'m','#invite-pas':'n','#sans-numero':'notel'})[location.hash] || 'y';
+const HASH = {y:'',m:'pas-sur',n:'invite-pas',after:'after',notel:'sans-numero',verif:'verif'};
+const tabFromHash = () => ({'#after':'after','#pas-sur':'m','#invite-pas':'n','#sans-numero':'notel','#verif':'verif'})[location.hash] || 'y';
 let tab = tabFromHash();
 const coll = new Intl.Collator('fr',{sensitivity:'base',numeric:true});
 const sorted = () => people.map((p,i)=>[p,i]).sort((a,b)=>coll.compare(a[0].name,b[0].name));
@@ -208,10 +211,14 @@ function render(){
   tY.textContent=c.y+c.t; tMb.textContent=c.m; tN.textContent=c.n;
   tabs.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected', b.dataset.t===tab));
   tT.textContent = people.filter(p=>!p.tel && p.s!=='n' && vis(p)).length;
-  f.hidden = forB.hidden = dup.hidden = (tab==='after' || tab==='notel');
-  copy.textContent = tab==='after' ? "Copier la liste de l'after" : tab==='notel' ? 'Copier les noms sans numéro' : `Copier la liste « ${labels[tab]} »`;
+  tV.textContent = people.filter(p=>p.tel && !p.ok && p.s!=='n' && vis(p)).length;
+  f.hidden = forB.hidden = dup.hidden = (tab==='after' || tab==='notel' || tab==='verif');
+  copy.textContent = tab==='after' ? "Copier la liste de l'after" : tab==='verif' ? 'Copier les numéros à vérifier' : tab==='notel' ? 'Copier les noms sans numéro' : `Copier la liste « ${labels[tab]} »`;
   addB.title = 'Ajouté dans « '+(labels[tab]||'')+' »';
   if(tab==='after'){ lists.innerHTML = afterView(); save(); return; }
+  if(tab==='verif'){ const L = sorted().filter(([p])=>p.tel && p.s!=='n' && vis(p)); const nok = L.filter(([p])=>!p.ok).length;
+    lists.innerHTML = `<p class="hint">Vérifie que chaque numéro correspond bien à la bonne personne, puis coche. ${nok} à vérifier sur ${L.length}.</p><ul>${L.map(([p,i])=>`<li class="${p.ok?'vok':''}"><span class="nm">${esc(p.name)}</span><button class="hb ${p.h}" data-h="${i}">${hostName(p.h)}</button><span class="with"><a class="tel" style="margin:0" href="https://wa.me/${esc(p.tel.replace(/[^\d]/g,''))}" target="_blank" rel="noopener">${esc(p.tel)}</a> · pris sur : <b>${esc(p.src||'ajouté à la main')}</b></span><button class="vb ${p.ok?'on':''}" data-ok2="${i}" aria-pressed="${!!p.ok}">${p.ok?'✓ Vérifié':'Vérifier'}</button></li>`).join('')}</ul>`;
+    save(); return; }
   if(tab==='notel'){ const L = sorted().filter(([p])=>!p.tel && p.s!=='n' && vis(p));
     lists.innerHTML = `<input class="ed" id="ntq" type="search" placeholder="Taper un nom pour le retrouver" aria-label="Chercher un nom sans numéro" value="${esc(ntq)}" style="width:100%;margin:0 0 6px"><h2><i style="background:var(--mut)"></i>Sans numéro <small id="ntc">${L.length}</small></h2>` + (L.length ? `<ul>${L.map(([p,i])=>{ const q = byId(p.w); return `<li data-n="${esc(norm(p.name))}"><span class="nm">${esc(p.name)}</span><button class="hb ${p.h}" data-h="${i}">${hostName(p.h)}</button><span class="with">${labels[p.s]}${p.a?' · After':''}${q?' · avec '+esc(q.name):''}</span><div class="lk"><input class="ed" id="qt${i}" data-qt="${i}" placeholder="+590 690 00 00 00" inputmode="tel" aria-label="Numéro de ${esc(p.name)}"><button class="ok" data-qtok="${i}">Ajouter</button></div></li>`; }).join('')}</ul>` : `<p class="empty">Tout le monde a un numéro.</p>`);
     filterNt(); save(); return; }
@@ -247,7 +254,7 @@ fl.addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) re
 function commit(){
   const el = document.getElementById('ed'); if(editing<0 || !el) return;
   const v = el.value.trim(), i = editing; editing = -1;
-  const et = document.getElementById('edt'); if(et){ const tv = et.value.trim(); if(tv !== (people[i].tel||'')){ push(); if(tv) people[i].tel = tv; else delete people[i].tel; } }
+  const et = document.getElementById('edt'); if(et){ const tv = et.value.trim(); if(tv !== (people[i].tel||'')){ push(); if(tv) people[i].tel = tv; else delete people[i].tel; delete people[i].ok; people[i].src = 'ajouté à la main'; } }
   if(v && v!==people[i].name){
     if(people.some((p,j)=>j!==i && p.name.toLowerCase()===v.toLowerCase())){ msg.textContent = v+' est déjà dans la liste.'; }
     else { push(); people[i].name = v; msg.textContent=''; }
@@ -256,7 +263,7 @@ function commit(){
 }
 function filterNt(){ const q = norm(ntq); let n = 0; lists.querySelectorAll('li[data-n]').forEach(li=>{ const ok = !q || (' '+li.dataset.n.replace(/[-'(]/g,' ')).includes(' '+q); li.hidden = !ok; if(ok) n++; }); const c = document.getElementById('ntc'); if(c) c.textContent = n; }
 lists.addEventListener('input',e=>{ if(e.target.id==='ntq'){ ntq = e.target.value; filterNt(); } });
-function addTel(i){ const el = document.getElementById('qt'+i); const v = el && el.value.trim(); if(!v) return; push(); people[i].tel = v; msg.textContent = 'Numéro ajouté pour '+people[i].name+'.'; render(); }
+function addTel(i){ const el = document.getElementById('qt'+i); const v = el && el.value.trim(); if(!v) return; push(); people[i].tel = v; delete people[i].ok; people[i].src = 'ajouté à la main'; msg.textContent = 'Numéro ajouté pour '+people[i].name+'.'; render(); }
 lists.addEventListener('keydown',e=>{
   if(e.target.dataset && e.target.dataset.qt!==undefined){ if(e.key==='Enter'){ e.preventDefault(); addTel(+e.target.dataset.qt); } return; }
   if(e.target.id!=='ed' && e.target.id!=='edt') return;
@@ -267,6 +274,7 @@ lists.addEventListener('focusout',e=>{ if((e.target.id==='ed'||e.target.id==='ed
 lists.addEventListener('click',e=>{
   const b = e.target.closest('button'); if(!b) return;
   const d = b.dataset;
+  if(d.ok2!==undefined){ push(); const p = people[+d.ok2]; p.ok = !p.ok; if(!p.ok) delete p.ok; render(); return; }
   if(d.qtok!==undefined){ addTel(+d.qtok); return; }
   if(d.ok!==undefined){ commit(); return; }
   if(d.e!==undefined){ commit(); linking=-1; editing = +d.e; render(); const el=document.getElementById('ed'); el.focus(); el.select(); return; }
@@ -372,6 +380,7 @@ shareB.addEventListener('click',async()=>{
 });
 const label = p => { const q = byId(p.w); return (q ? `${p.name} (avec ${q.name})` : p.name) + ` · ${hostName(p.h)}`; };
 copy.addEventListener('click',async()=>{
+  if(tab==='verif'){ const a = people.filter(p=>p.tel && !p.ok && p.s!=='n' && (hostF==='all'||p.h===hostF)).map(p=>p.name+' : '+p.tel+' ('+(p.src||'ajouté à la main')+')'); try{ await navigator.clipboard.writeText(`À vérifier (${a.length}) :\n${a.join('\n')||'rien'}`); msg.textContent='Liste copiée.'; }catch(err){ msg.textContent='Copie impossible ici.'; } return; }
   if(tab==='notel'){ const a = people.filter(p=>!p.tel && p.s!=='n' && (hostF==='all'||p.h===hostF)).map(p=>p.name+' · '+hostName(p.h)); try{ await navigator.clipboard.writeText(`Sans numéro (${a.length}) :\n${a.join('\n')||'personne'}`); msg.textContent='Liste copiée.'; }catch(err){ msg.textContent='Copie impossible ici.'; } return; }
   if(tab==='after'){ const a = people.filter(p=>p.a && p.s!=='n' && (hostF==='all'||p.h===hostF)).map(label); try{ await navigator.clipboard.writeText(`After (${a.length}) :\n${a.join('\n')||'personne'}`); msg.textContent='Liste de l\'after copiée.'; }catch(err){ msg.textContent='Copie impossible ici, fais un appui long sur les noms.'; } return; }
   const l = people.filter(p=>p.s===tab && (hostF==='all'||p.h===hostF)).map(label);
