@@ -75,6 +75,8 @@ li .with em{font-style:normal;font-weight:600}
 .tabs b{display:inline-block;min-width:24px;padding:0 6px;border-radius:12px;background:var(--aft);color:#fff;font-size:13px;margin-left:4px}
 .af{min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--aft);background:transparent;color:var(--aft);cursor:pointer;font-size:14px;font-weight:600}
 .af.on{background:var(--aft);color:#fff}
+.iv{min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--yes);background:transparent;color:var(--yes);cursor:pointer;font-size:14px;font-weight:600}
+.iv.on{background:var(--yes);color:#fff}
 .hint{color:var(--mut);font-size:14px;margin:0 0 14px}
 .hb{min-height:32px;padding:0 10px;border-radius:16px;border:0;font-size:13px;font-weight:600;cursor:pointer;color:#fff}
 .hb.v{background:var(--sea)}.hb.i{background:#c2417a}
@@ -187,7 +189,7 @@ function row(p,i){
   const withTxt = q ? `<span class="with">Avec ${esc(q.name)} <em class="s-${q.s}">${labels[q.s]}</em></span>` : '';
   const lk = i===linking
     ? `<div class="lk"><select id="lk" aria-label="Lier avec">${people.map((o,j)=>j!==i && !o.w ? `<option value="${j}">${esc(o.name)}</option>` : '').join('')}</select><button class="ok" data-lo="${i}">Lier</button><button class="sm" data-lc="1">Annuler</button></div>` : '';
-  return `<li class="${q?'pr':''}${qv.length>=2?' hit':''}">${name}<button class="hb ${p.h}" data-h="${i}" title="Changer qui invite">${hostName(p.h)}</button>${telTxt}${withTxt}<div class="ch">${['y','m','n'].map(s=>`<button data-i="${i}" data-s="${s}" class="${p.s===s?'on':''}">${labels[s]}</button>`).join('')}<button class="af ${p.a?'on':''}" data-a="${i}" aria-pressed="${!!p.a}">${p.a?'After ✓':'After'}</button></div>${q ? `<button class="sm" data-u="${i}">Délier</button>` : `<button class="sm" data-l="${i}">Lier</button>`}<button class="del" data-d="${i}" aria-label="Retirer ${esc(p.name)}">×</button>${lk}</li>`;
+  return `<li class="${q?'pr':''}${qv.length>=2?' hit':''}">${name}<button class="hb ${p.h}" data-h="${i}" title="Changer qui invite">${hostName(p.h)}</button>${telTxt}${withTxt}<div class="ch">${['y','m','n'].map(s=>`<button data-i="${i}" data-s="${s}" class="${p.s===s?'on':''}">${labels[s]}</button>`).join('')}<button class="af ${p.a?'on':''}" data-a="${i}" aria-pressed="${!!p.a}">${p.a?'After ✓':'After'}</button><button class="iv ${p.iv?'on':''}" data-iv="${i}" aria-pressed="${!!p.iv}">${p.iv?'Invit envoyée ✓':'Invit envoyée'}</button></div>${q ? `<button class="sm" data-u="${i}">Délier</button>` : `<button class="sm" data-l="${i}">Lier</button>`}<button class="del" data-d="${i}" aria-label="Retirer ${esc(p.name)}">×</button>${lk}</li>`;
 }
 
 const HASH = {y:'',m:'pas-sur',n:'invite-pas',after:'after',notel:'sans-numero',verif:'verif'};
@@ -276,6 +278,7 @@ lists.addEventListener('click',e=>{
   const b = e.target.closest('button'); if(!b) return;
   const d = b.dataset;
   if(d.bad!==undefined){ push(); const p = people[+d.bad]; p.badTel = p.tel; delete p.tel; delete p.ok; delete p.src; msg.textContent = 'Numéro retiré pour '+p.name+' : il passe dans « Sans numéro ».'; render(); return; }
+  if(d.iv!==undefined){ push(); const p = people[+d.iv]; p.iv = !p.iv; if(!p.iv) delete p.iv; render(); return; }
   if(d.ok2!==undefined){ push(); const p = people[+d.ok2]; p.ok = !p.ok; if(!p.ok) delete p.ok; render(); return; }
   if(d.qtok!==undefined){ addTel(+d.qtok); return; }
   if(d.ok!==undefined){ commit(); return; }
