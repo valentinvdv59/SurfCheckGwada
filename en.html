@@ -103,19 +103,6 @@ main{padding:10px 14px 20px}
 .bseg{display:inline-flex;background:rgba(0,0,0,.22);border-radius:10px;padding:3px;flex:none}
 .bseg button{border:0;background:transparent;color:var(--heroInk);font-size:13px;font-weight:700;padding:5px 12px;border-radius:8px}
 .bseg button[aria-pressed="true"]{background:var(--heroInk);color:var(--hero2)}
-.blist{display:flex;flex-direction:column;gap:6px}
-.zrow{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:14px;padding:5px 5px 5px 10px;margin-top:6px}
-.zrow.cur{background:rgba(255,255,255,.14)}
-.zname{display:flex;flex-direction:column;line-height:1.1;font-weight:700;font-size:13.5px;min-width:0}
-.zname small{font-weight:500;font-size:11px;opacity:.65;margin-top:2px}
-.zpeaks{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
-.zpeaks::-webkit-scrollbar{display:none}
-.pk{flex:none;display:flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--heroInk);border-radius:11px;padding:4px 10px 4px 4px;text-align:left;max-width:190px}
-.pk .ps{flex:none;min-width:34px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
-.pk .pn{display:flex;flex-direction:column;line-height:1.1;min-width:0}
-.pk .pn b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pk .pn small{font-size:10.5px;opacity:.7;white-space:nowrap}
-.pk[aria-pressed="true"]{background:var(--heroInk);color:var(--hero2);border-color:var(--heroInk)}
 .bmap svg{width:100%;height:auto;display:block;max-height:420px}
 .bmap .zb{cursor:pointer}
 .zinfo{background:rgba(255,255,255,.08);border-radius:14px;padding:8px 10px;margin:8px 0 0}
@@ -290,22 +277,8 @@ input[type=range]{width:100%;accent-color:var(--sea);height:30px}
 .phnone{font-size:14px;color:var(--mut)}
 .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.links .sec{flex:1 0 100%;margin:0}
 .links a{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--card)}.links a small{font-weight:500;color:var(--mut)}
-.spsel{margin:0 0 12px}
 .sptop{display:flex;align-items:center;gap:6px;margin-bottom:6px}.sptop .sec{flex:1}
 .stmap{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ink);border-radius:99px;padding:6px 12px;background:var(--ink);color:var(--app);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.spbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:6px;touch-action:pan-y}
-.spbar .st{display:flex;align-items:center;gap:6px;min-width:0;padding:6px 7px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
-.spbar .st.on{border:2px solid var(--ink);background:var(--soft)}
-.spbar .st .pill{flex:none;min-width:34px;height:26px;font-size:12.5px}
-.spbar .nm{min-width:0;font-size:13px;font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.spbar .nm small{display:block;font-weight:500;color:var(--mut);font-size:11px;overflow:hidden;text-overflow:ellipsis}
-.spbar .ar{font-style:normal;font-weight:800;font-size:18px;color:var(--mut);flex:none}
-.spbar .st[data-sw]{flex-wrap:wrap;justify-content:center;gap:2px 5px;padding:6px 4px}
-.spbar .st[data-sw] .nm{flex:1 0 100%;text-align:center;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12.5px}
-.spbar .st[data-sw] .nm small{white-space:nowrap}
-.spbar .st.dim{opacity:.75}
-.spbar{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr)!important}
-.spbar .st.on .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .aerw{position:relative;border-radius:16px;overflow:hidden;background:var(--seabg)}
 .aer{display:block;width:100%;height:auto}
 .al{font:800 12px Inter,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.65);stroke-width:3px}
@@ -373,18 +346,6 @@ main{padding:8px 12px 16px}
 .viewt{margin-bottom:6px;gap:6px}.viewt .seg{margin-right:auto}
 .spnav{display:flex;gap:6px}
 .spnav .stmap{width:34px;height:32px;padding:0;justify-content:center;border-radius:10px}.spnav .stmap svg{width:17px;height:17px}
-.spsel{margin:0 0 8px}
-.spbar,.spbar[class]{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)!important;gap:5px}
-.spbar .st,.spbar .st[data-sw]{flex-wrap:nowrap;justify-content:flex-start;gap:4px;padding:4px 5px;border-radius:11px;min-height:40px}
-.spbar .st.on{border-width:2px}
-.spbar .st .pill{min-width:30px;height:22px;font-size:12px;padding:0 4px}
-.spbar .nm,.spbar .st[data-sw] .nm,.spbar .st.on .nm{flex:1 1 auto;text-align:left;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.15;font-weight:700}
-.spbar .st.on .nm{font-size:13px}
-.spbar .ar{font-size:13px;margin:0 -2px;opacity:.8}
-.spbar,.spbar[class]{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr)!important}
-.spbar .st[data-sw] .nm{font-size:12px}
-@media(max-width:380px){.spbar .st[data-sw] .nm{font-size:11px}.spbar .st .pill{min-width:26px;font-size:11.5px}}
-.spn{align-self:center;text-align:center;font-weight:800;font-size:12px;color:var(--mut);line-height:1;padding:0 1px}.spn small{font-size:10px;font-weight:600}.spbar .st .pill{min-width:28px}
 .glhint{font-size:12px;margin:-2px 0 6px}
 .lead{margin-bottom:6px}.lead h2{font-size:18px}.lead small{font-size:12px}
 .verd{border-radius:16px;padding:10px 12px 8px}.verd .w{font-size:clamp(28px,8vw,34px)}.verd .sc{font-size:20px}
@@ -417,20 +378,22 @@ details.layer{margin-top:8px;border-radius:14px}details.layer>summary{padding:9p
 .lex{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}.lex h3,.lex>p{grid-column:1/-1}
 .lex details{padding:5px 0;font-size:13px}.lex details[open]{grid-column:1/-1}.lex details p{font-size:13px;margin-top:3px}
 .board{padding:10px 8px;border-radius:16px}.btop h2{font-size:18px}.brow{margin:8px 0}.bsearch{height:34px}
-.zrow{margin-top:4px;padding:4px 4px 4px 9px;border-radius:12px}.pk{padding:3px 8px 3px 3px}.pk .ps{height:26px}
 .sheet>div{padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 18px)}.sheet h2{font-size:21px}
 .tabs{padding:4px 6px calc(env(safe-area-inset-bottom,0px) + 6px)}.tabs button{min-height:44px;padding:2px 0;font-size:11px}.tabs svg{width:22px;height:22px}
 .app{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
-/* sélecteur 3 spots, cases basses (v10) */
-.spbar,.spbar[class]{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr)!important;gap:4px}
-.spbar .st,.spbar .st[data-sw]{flex-wrap:nowrap;align-items:center;gap:3px;padding:3px 4px;min-height:0;border-radius:10px}
-.spbar .st .pill{min-width:27px;height:20px;font-size:11.5px;padding:0 3px;border-radius:6px}
-.spbar .nm,.spbar .st[data-sw] .nm,.spbar .st.on .nm{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;text-align:left;white-space:normal;-webkit-line-clamp:unset;overflow:visible;line-height:1.1}
-.spbar .nm b{font-size:11.5px;font-weight:700;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.spbar .st.on .nm b{font-size:12.5px;font-weight:800}
-.spbar .nm small{font-size:10px;font-weight:500;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.spbar .ar{font-size:13px;margin:0 -1px}
-@media(max-width:380px){.spbar,.spbar[class]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;gap:3px}.spbar .st,.spbar .st[data-sw]{padding:3px;gap:2px}.spbar .nm b,.spbar .st.on .nm b{font-size:10.5px}.spbar .st .pill{min-width:24px;font-size:10.5px;height:18px}.spbar .ar{font-size:11px}}
+/* choix du spot : lignes de la liste et de la carte (28 déc. 2026) */
+.verd .sp small{white-space:nowrap}
+@media(max-width:380px){.verd .sp small{display:block!important;margin-left:0!important}}
+.bsearch input::placeholder{font-size:14px}.bsearch input:placeholder-shown::-webkit-search-cancel-button{display:none}
+.psub{display:block;font-size:12.5px;color:var(--mut)}
+.srcb{margin-bottom:8px!important}
+.pkl{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.pkr{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:4px 11px 4px 6px;border:1.5px solid transparent;border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pkr .pn{flex:1;min-width:0;line-height:1.2}.pkr .pn b,.pkr .pn small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pkr .pn b{font-size:14.5px}.pkr small{font-size:11.5px;font-weight:500;opacity:.72}
+.pkr .fv{font-style:normal;color:#e09b12}.pkr .pi{flex:none;text-align:right;font-size:12.5px;font-weight:800;line-height:1.2}.pkr .pi small{display:block}
+.pkr[aria-pressed=true]{border-color:var(--ink)}
+.pkz{font-size:12.5px;font-weight:800;margin:7px 2px 1px;opacity:.8}
+.board .pkr{background:rgba(255,255,255,.08);color:var(--heroInk)}.board .pkr[aria-pressed=true]{border-color:var(--heroInk);background:rgba(255,255,255,.16)}
 /* fermer partout */
 .xbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:24px;line-height:1;font-weight:500;display:grid;place-items:center;padding:0 0 2px;cursor:pointer}
 .xbtn.dk{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff}
@@ -561,9 +524,8 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 @media(max-width:380px){.verd .w{font-size:44px}.verd .ring{width:66px;height:66px}.verd .ring b{font-size:19px}}
 .disc{margin-top:5px}
 /* blocs, cartes, listes : ombre douce au lieu des traits */
-.best,.box,.win,.srow,.frow2,.wrow,.alt,.spotcard,details.layer,.tblw,.brk,.spbar .st,.st{border-color:light-dark(transparent,color-mix(in srgb,var(--line) 80%,transparent));box-shadow:var(--sh)}
+.best,.box,.win,.srow,.frow2,.wrow,.alt,.spotcard,details.layer,.tblw,.brk,.st{border-color:light-dark(transparent,color-mix(in srgb,var(--line) 80%,transparent));box-shadow:var(--sh)}
 .best{border:1px solid color-mix(in srgb,var(--sea) 22%,transparent);background:linear-gradient(90deg,var(--seabg),var(--card) 70%)}
-.spbar .st.on{border:2px solid var(--ink);box-shadow:0 4px 12px -6px color-mix(in srgb,var(--ink) 50%,transparent);background:var(--card)}
 .pill{border-radius:9px;letter-spacing:-.01em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
 .win .pill,.srow .pill,.frow2 .pill,.wrow .pill{color:#fff}
 .freeb{background:var(--seabg);border-color:transparent}
@@ -1065,16 +1027,23 @@ function tideBlock(s,day){const v=Array.from({length:NH},(_,h)=>{const r=R(s.id,
   return `<div class="tidek ${k}"><i></i><div><b>${msg}</b><span>At ${HH(H0+S.hr)}, ${st}.</span></div>
   <div class="tnums">${nums.map(n=>`<div><small>${n[0]}</small><b>${n[1]}</b></div>`).join('')}</div>
   <svg viewBox="0 0 300 34" aria-hidden="true"><path d="M${path}L296 34L4 34Z" fill="var(--sea)" opacity=".16"/><path d="M${path}" fill="none" stroke="var(--sea)" stroke-width="2"/><circle cx="${X(S.hr)}" cy="${Y(v[S.hr])}" r="4" fill="var(--ink)"/></svg></div>`}
-/* Choix du spot sans quitter le verdict : boutons Carte et Liste fixes, flèches et glissé d'un spot à l'autre (ordre de la côte). */
-const SPORD=()=>{const zs=D.zones;return SP.slice().sort((a,b)=>zs.indexOf(a.zone)-zs.indexOf(b.zone))};
-function spotStrip(cur){const L=SPORD();const i=Math.max(0,L.findIndex(x=>x.id===cur));const s=L[i],pv=L[(i-1+L.length)%L.length],nx=L[(i+1)%L.length];const v=SC(s.id,S.day,S.hr,P.L);
-  return `<div class="spsel"><div class="spbar" id="spbar">${[[pv,-1],[s,0],[nx,1]].map(([x,d])=>{const w=SC(x.id,S.day,S.hr,P.L);return `<button class="st${d?'':' on'}${okLevel(x)?'':' dim'}" ${d?`data-sw="${d}" aria-label="${d<0?'Previous spot':'Next spot'}: ${esc(x.name)}"`:`data-sheet="${x.id}" aria-label="Sheet for ${esc(x.name)}"`}>${d<0?'<i class="ar">‹</i>':''}<span class="pill" style="background:${col(w)}">${fmt(w)}</span><span class="nm"><b>${esc(x.name)}</b><small>${esc(x.zone)}</small></span>${d>0?'<i class="ar">›</i>':''}</button>`}).join('')}</div></div>`}
+/* Choix du spot (28 déc. 2026) : seulement par la carte et la liste, rien sur l'accueil (demande de Valentin). Lignes communes aux deux : une ligne par spot, tout est visible sans défiler de côté, un toucher choisit. */
+const normT=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const spMatch=(s,q)=>!q||(' '+normT(s.name)).includes(' '+q)||(' '+normT(s.zone)).includes(' '+q);
+/* Liste et carte : toujours par commune, du mieux au moins bien noté, note du niveau le mieux servi (comme « Best of all »), quel que soit le niveau choisi. */
+const byNote=(a,b)=>(SCG(b.id,S.day,S.hr)??-1)-(SCG(a.id,S.day,S.hr)??-1);
+function pickRow(s){const r=R(s.id,S.day,S.hr),v=SCG(s.id,S.day,S.hr),c=cur(),on=c&&c.s.id===s.id,lv=['all levels','inter. and up','advanced','experts'][s.min??0];
+  return `<button class="pkr" data-pin="${s.id}" aria-pressed="${!!on}"><span class="pill" style="background:${col(v)}">${fmt(v)}</span><span class="pn"><b>${esc(s.name)}${P.favs.includes(s.id)?' <i class="fv">★</i>':''}</b><small>${lv}</small></span><span class="pi">${v==null?'':WORD(v)}<small>${r&&r.hb!=null?fmt(r.hb)+' m':''}</small></span></button>`}
+function pickRows(q0){const q=normT(q0||'');const L=SP.filter(s=>spMatch(s,q));
+  if(!L.length)return '<p class="bempty">No spot matches. Try a town name (Le Moule, Sainte-Anne…).</p>';
+  return zonesL().map(z=>{const l=L.filter(s=>s.zone===z).sort(byNote);return l.length?`<div class="pkz">${esc(z)}</div>`+l.map(pickRow).join(''):''}).join('')}
+const pickHead=(t,sub)=>`<div class="shead"><i class="grab"></i><div class="xrow"><h2>${t}</h2><button class="xbtn" data-x="1" aria-label="Close" title="Close">×</button></div><small class="psub">${sub}</small>`;
+const pickSub=()=>`${esc(When(S.day,S.hr))} · score for all levels`;
+function zonePick(){const z=BZONE,l=SP.filter(s=>s.zone===z).sort(byNote);if(!l.length)return '';
+  return `<div class="sheet" data-close="1"><div class="pks" role="dialog" aria-label="${esc(z)}">${pickHead(esc(z),pickSub())}</div><div class="pkl">${l.map(pickRow).join('')}</div></div></div>`}
 function spotNav(){const IM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
   const IL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>';
   return `<span class="spnav"><button class="stmap" data-tab="carte" data-bv="map" aria-label="Spot map" title="Spot map">${IM}</button><button class="stmap" data-tab="carte" data-bv="list" aria-label="Spot list" title="Spot list">${IL}</button></span>`}
-function swSpot(d){const L=SPORD();const c=cur();const i=Math.max(0,L.findIndex(x=>x.id===(c&&c.s.id)));S.pin=L[(i+d+L.length)%L.length].id;render(true)}
-function bindSpbar(){const b=$('spbar');if(!b)return;let x0=null,y0=null;b.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-  b.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)swSpot(dx<0?1:-1)},{passive:true})}
 /* région : fichier unique, on recharge avec la région choisie */
 const REGS=()=>{const R0=window.SCREG||{};return Object.keys(R0).filter(k=>k!=='_def').map(k=>[k,R0[k]])};
 function regionSeg(){const L=REGS();if(L.length<2)return '';return `<div class="seg rseg" role="group" aria-label="Region">${L.map(([k,n])=>`<button data-region="${k}" aria-pressed="${k===REGION.id}">${esc(EN?n[1]:n[0])}</button>`).join('')}</div>`}
@@ -1216,7 +1185,6 @@ function verdictView(){
   const rk=rank(S.day,S.hr).filter(x=>x.s.id!==s.id).slice(0,4);
   let h=(D.src!=='live'?`<div class="srcb">${srcWhy()} ${D.src==='cache'?'You’re seeing the last forecast received, from ':'You’re seeing a frozen forecast shipped with the app, from '}${esc(D.generated)}.</div>`:'');
   h+=farNote();
-  h+=spotStrip(s.id);
   h+=`<div class="lead"><div><h2>${c.pinned?'Your spot':'The best for you'}</h2><small>${c.pinned?'Picked by you':P.scope==='favs'?'Among your favourites':RW('sur')} · ${c.pinned?'<button class="link" data-unpin="1">↺ The best</button>':`<button class="link" data-scope="1">${P.scope==='favs'?RW('toute'):'My favourites'}</button>${P.scope==='favs'?' · <button class="link" data-favedit="1">Edit</button>':''}`}</small></div><div class="lr">${spotNav()}</div></div>`;
   /* 3 raccourcis toujours affichés sous le verdict (14 déc. 2026, Valentin) :
      Pour toi · 2 h = meilleur spot pour TON niveau maintenant ou dans les 2 h (tous les spots) ;
@@ -1224,7 +1192,7 @@ function verdictView(){
   const bx=[['For you · 2 h',bestSoon(false)],['Best of all · 2 h',bestSoon(true)],['Best of all · week',bestWeekAll()]].filter(x=>x[1]);
   const BL=bx.length?`<div class="bests">${bx.map(([t,b])=>{const on=S.day===b.d&&S.hr===b.h&&s.id===b.s.id;const tm=b.d===NOW.day&&!stale?(b.h===NOW.hr?'now':HH(H0+b.h)):(innerWidth<380?JC[dow(b.d)]+' '+dnum(b.d):When(b.d,0).replace(/ .*$/,'')+' '+dnum(b.d))+' · '+HH(H0+b.h);
     return `<button class="bst${on?' on':''}" data-jump="${b.d},${b.h},${b.s.id}"><span class="pill" style="background:${col(b.v)}">${fmt(b.v)}</span><b class="bl">${esc(t)}</b><span class="bw"><b>${esc(tm)}</b> ${esc(b.s.name)}</span></button>`}).join('')}</div>`:'';
-  h+=`<div class="verd ${cls(v)}" id="verd">${wv}${vWhen()}<div class="vt"><div class="vl"><div class="w">${WORD(v)}</div><div class="sp">${esc(s.name)}<small>${esc(s.zone)}</small></div></div><div class="ring" aria-label="${fmt(v)}/10"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="rb" cx="38" cy="38" r="32"/><circle class="rf" cx="38" cy="38" r="32" stroke-dasharray="${(Math.max(0.15,v)/10*201.06).toFixed(1)} 201.06"/></svg><b>${fmt(v)}<small>/10</small></b></div></div><div class="tx">${esc((t=>t[0].toUpperCase()+t.slice(1))(sentence(r,v,s)))}</div><div class="sw"><span>‹ earlier</span><span>swipe to change the hour</span><span>later ›</span></div></div>`;h+='\u0000BL';h+=obsRow(s,r);
+  h+=`<div class="verd ${cls(v)}" id="verd">${wv}${vWhen()}<div class="vt"><div class="vl"><div class="w">${WORD(v)}</div><div class="sp" role="button" tabindex="0" data-sheet="${s.id}">${esc(s.name)}<small>${esc(s.zone)} · info ›</small></div></div><div class="ring" aria-label="${fmt(v)}/10"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="rb" cx="38" cy="38" r="32"/><circle class="rf" cx="38" cy="38" r="32" stroke-dasharray="${(Math.max(0.15,v)/10*201.06).toFixed(1)} 201.06"/></svg><b>${fmt(v)}<small>/10</small></b></div></div><div class="tx">${esc((t=>t[0].toUpperCase()+t.slice(1))(sentence(r,v,s)))}</div><div class="sw"><span>‹ earlier</span><span>swipe to change the hour</span><span>later ›</span></div></div>`;h+='\u0000BL';h+=obsRow(s,r);
   h+=`<button class="freeb" data-free="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Got 2 hours? Where to go</button>`;
   h+=`<div class="tiles top">${tiles(r,s)}</div>`;
   h+=`<div class="warn sm"><b>Careful:</b> ${esc(s.danger)}${fondDanger(s)?(/[.!]\s*$/.test(s.danger||'')?' ':'. ')+esc(fondDanger(s)):''}</div>`;
@@ -1500,7 +1468,7 @@ const RELS={off:'off',coff:'s-off',side:'side',con:'s-on',on:'on','?':''};
 const cardL=d=>DIRL(d).replace(/^(du |de l’|de la |de )/,'');
 const deZ=z=>EN?(z==='Capesterre-Belle-Eau'?'Capesterre':z):z.startsWith('Le ')?'du '+z.slice(3):/^[AEIOUÉH]/.test(z)?'d’'+z:'de '+(z==='Capesterre-Belle-Eau'?'Capesterre':z);
 function rAt(s){const r=R(s.id,S.day,S.hr);if(!r)return null;const sp=r.sp??7;return Object.assign({},r,{sw:r.hs,s2:r.h2,s2p:r.p2,s2d:r.d2,eo:0.9807*((r.hs||0)**2*sp*sp+(r.h2||0)**2*(r.p2||sp)**2),relk:r.rel,sc:[r.s0,r.s1,r.s2]})}
-const zoneBest=z=>{let b=null;for(const s of SP){if(s.zone!==z)continue;const r=rAt(s);if(!r)continue;const v=SC(s.id,S.day,S.hr,P.L);if(!b||v>b.v)b={s,r,v}}return b};
+const zoneBest=z=>{let b=null;for(const s of SP){if(s.zone!==z)continue;const r=rAt(s);if(!r)continue;const v=SCG(s.id,S.day,S.hr);if(!b||v>b.v)b={s,r,v}}return b};
 const mapCond=z=>{const cs=cur();const s=(cs&&cs.s.zone===z?cs.s:null)||SP.find(x=>x.zone===z);return s?rAt(s):null};
 function islandCond(cz){const base=mapCond(cz);if(!base)return null;const C=[];
   for(const z of zonesL()){const r=mapCond(z);if(!r)continue;for(const [d,h,p] of [[r.sd,r.sw,r.sp],[r.s2d,r.s2,r.s2p]]){if(d==null||h==null||h<0.15)continue;const e=h*h*(p||6)*(p||6);
@@ -1539,20 +1507,16 @@ function mapLegend(r,z){if(!r)return '';const it=[];
   it.push(`<span class="mlg"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 13c3 0 3-6 8-6s5 6 8 6" fill="none" stroke="#9FE7FF" stroke-width="2.4" stroke-linecap="round"/></svg><b>Energy off ${esc(deZ(z))}</b> ${kj(r.eo)}, ${esc(engOf(r.eo).toLowerCase())}</span>`);
   if(r.wd!=null)it.push(`<span class="mlg">${ar(r.wd,'#F4B740')}<b>W wind</b> ${fmt(r.ws,0)} knots ${esc(cardL(r.wd))}${r.gu!=null?', gusts '+fmt(r.gu,0):''}</span>`);
   return `<div class="mleg"><p class="mlh">${esc(When(S.day,S.hr))}. Each swell is taken where it is strongest ${RW('autour')}, the wind off ${esc(deZ(z))}. Arrows point from where it comes.</p>${it.join('')}</div>`}
-function peakCard(s){const v=SC(s.id,S.day,S.hr,P.L);const on=cur()&&cur().s.id===s.id;
-  return `<button class="pk" data-pin="${s.id}" aria-pressed="${on}"><span class="ps" style="background:${col(v)}">${fmt(v)}</span><span class="pn"><b>${esc(s.name)}</b><small>${WORD(v)} · ${['all levels','inter. and up','advanced','experts'][s.min??0]}</small></span></button>`}
-function zoneRow(z,f){const peaks=SP.filter(s=>s.zone===z&&(!f||f(s)));if(!peaks.length)return '';const cz=cur()&&cur().s.zone===z;
-  return `<div class="zrow${cz?' cur':''}"><div class="zname">${esc(z)}<small>${peaks.length>1?peaks.length+' peaks':'1 peak'}</small></div><div class="zpeaks">${peaks.map(peakCard).join('')}</div></div>`}
 function boardMap(){const MC=REGION.map||{lat0:16.17,lonW:-61.82,lonE:-60.98,latN:16.52,H:346};const W=400,Hh=MC.H,kx=Math.cos(MC.lat0*Math.PI/180),sc=(W-20)/((MC.lonE-MC.lonW)*kx);const X=lo=>10+(lo-MC.lonW)*kx*sc,Y=la=>14+(MC.latN-la)*sc;
   const LLs=coastLL();if(!MAPD){MAPD='';for(const P of LLs){if(P.length<4)continue;MAPD+='M'+P.map(([lo,la])=>X(lo).toFixed(1)+','+Y(la).toFixed(1)).join('L')+'Z'}}const d=MAPD;
   const cz=BZONE||(cur()?cur().s.zone:zonesL()[0]);
   let g=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${MC.aria?esc(EN?MC.ariaEn:MC.aria):'Carte de la Guadeloupe avec les spots'}"><path d="${d}" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.45)" stroke-width="1"/>`;
   g+=MC.labels?MC.labels.map(([f,e,lo,la,dy])=>`<text x="${X(lo)}" y="${Y(la)+(dy||0)}" font-size="11" fill="rgba(255,255,255,.55)" text-anchor="middle" font-weight="700" letter-spacing=".12em">${esc(EN?e:f)}</text>`).join(''):`<text x="${X(-61.66)}" y="${Y(16.12)}" font-size="11" fill="rgba(255,255,255,.55)" text-anchor="middle" font-weight="700" letter-spacing=".1em">BASSE-TERRE</text><text x="${X(-61.40)}" y="${Y(16.37)}" font-size="11" fill="rgba(255,255,255,.55)" text-anchor="middle" font-weight="700" letter-spacing=".1em">GRANDE-TERRE</text>`;
   const cr=islandCond(cz);const OBS=[];let zg='';
-  let LBL={'Port-Louis':[-20,4,'end'],'Anse-Bertrand':[20,4,'start'],'Le Moule':[20,4,'start'],'Saint-François':[20,4,'start'],'Sainte-Anne':[0,34,'middle'],'Le Gosier':[-20,4,'end'],'Capesterre-Belle-Eau':[20,4,'start'],'Sainte-Rose':[0,34,'middle'],'Marie-Galante':[20,4,'start']};let SHORT={'Saint-François':'St-François','Capesterre-Belle-Eau':'Capesterre'};let NUDGE={'Sainte-Anne':[12,-4],'Le Gosier':[-14,4],'Anse-Bertrand':[6,-4],'Port-Louis':[-4,6]};if(MC.lbl){LBL=MC.lbl;SHORT=MC.short||{};NUDGE=MC.nudge||{}}
+  let LBL={'Port-Louis':[-14,-28,'end'],'Anse-Bertrand':[20,4,'start'],'Le Moule':[20,4,'start'],'Saint-François':[20,4,'start'],'Sainte-Anne':[10,34,'middle'],'Le Gosier':[-20,4,'end'],'Capesterre-Belle-Eau':[20,4,'start'],'Sainte-Rose':[0,34,'middle'],'Marie-Galante':[20,4,'start']};let SHORT={'Saint-François':'St-François','Capesterre-Belle-Eau':'Capesterre'};let NUDGE={'Sainte-Anne':[12,-4],'Le Gosier':[-14,4],'Anse-Bertrand':[6,-4],'Port-Louis':[-4,6]};if(MC.lbl){LBL=MC.lbl;SHORT=MC.short||{};NUDGE=MC.nudge||{}}
   for(const z of zonesL()){const peaks=SP.filter(s=>s.zone===z);const pts=peaks.map(geoOf);
     const la=pts.reduce((a,p)=>a+p[0],0)/pts.length,lo=pts.reduce((a,p)=>a+p[1],0)/pts.length;const nd=NUDGE[z]||[0,0];const x=X(lo)+nd[0],y=Y(la)+nd[1];
-    const vs=peaks.map(s=>SC(s.id,S.day,S.hr,P.L)).filter(v=>v!=null);const best=vs.length?Math.max(...vs):null;const on=z===cz;
+    const vs=peaks.map(s=>SCG(s.id,S.day,S.hr)).filter(v=>v!=null);const best=vs.length?Math.max(...vs):null;const on=z===cz;
     const [lx,ly,la2]=LBL[z]||[20,4,'start'];const tx=x+lx,ty=y+ly;
     const zb=zoneBest(z);const l2=zb?`${fmt(zb.r.hb)} m · ${Math.round(zb.r.eo)} kJ · ${fmt(zb.r.ws,0)} kn ${RELS[zb.r.relk]}`:'';const l2w=l2.length*5.3;let t2x=tx;if(la2==='start'&&tx+l2w>W-3)t2x=W-3-l2w;if(la2==='end'&&tx-l2w<3)t2x=3+l2w;if(la2==='middle')t2x=Math.min(Math.max(tx,3+l2w/2),W-3-l2w/2);
     const lab=(SHORT[z]||z)+(peaks.length>1?' (00)':'');const lw=Math.max(lab.length*7.2,l2.length*5.6);OBS.push({c:[x,y,20]},{b:[la2==='end'?tx-lw:la2==='middle'?tx-lw/2:tx,ty-12,lw,29]});
@@ -1562,20 +1526,18 @@ function boardMap(){const MC=REGION.map||{lat0:16.17,lonW:-61.82,lonE:-60.98,lat
   if(MC.obs){OBS.push({b:[0,Hh-48,40,48]});MC.obs.forEach(([lo,la,w,h])=>OBS.push({b:[X(lo)-w/2,Y(la)-11,w,h]}))}else OBS.push({b:[0,Hh-48,40,48]},{b:[X(-61.66)-45,Y(16.12)-11,90,14]},{b:[X(-61.40)-50,Y(16.37)-11,100,14]});
   if(!MAPLAND){try{const cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const c2=cv.getContext('2d');c2.fill(new Path2D(d));const im=c2.getImageData(0,0,W,Hh).data;MAPLAND=new Uint8Array(W*Hh);for(let i=0;i<W*Hh;i++)MAPLAND[i]=im[i*4+3]>60?1:0}catch(e){MAPLAND=null}}
   g+=mapArrows(cr,W,Hh,OBS,LP)+zg+'</svg>';
-  let h=`<div class="bmsvg">${g}</div>`+zoneRow(cz);
+  let h=`<div class="bmsvg">${g}</div>`;
   const zb=zoneBest(cz);
   if(zb){const r=zb.r,v=zb.v;const sp=r.sp;const nxR=R(zb.s.id,S.day,Math.min(NH-1,S.hr+1));const nx=nxR&&r.lvl!=null&&nxR.lvl!=null&&S.hr<NH-1?(nxR.lvl>r.lvl?'rising':'falling'):'';
     h+=`<details class="zdet" data-f="zinfo"${OPENF.has('zinfo')?' open':''}><summary>Info for ${esc(SHORT[cz]||cz)}<span>swell, wind, tide, water</span></summary><div class="zinfo"><div class="zih"><b>${esc(cz)}</b> · best peak: ${esc(zb.s.name)} <i style="background:${col(v)}">${WORD(v)} ${fmt(v)}</i></div><div class="zig">`+
       [['At the shore',`${fmt(r.hb)} m`,`offshore ${fmt(r.hs)} m`],['Period',`${fmt(sp,0)} s`,sp>=10?'groundswell':sp>=7.5?'decent':'short'],['Energy',kj(r.eo),engOf(r.eo).toLowerCase()],['Wind',`${fmt(r.ws,0)} kn`,`${RELF[r.relk]}, gusts ${fmt(r.gu,0)}`],['Tide',r.lvl==null?'–':`${r.lvl>=0?'+':''}${fmt(r.lvl,2)} m`,nx],['Water',`${fmt(r.sst,0)} °C`,`UV ${fmt(r.uv,0)}`]].map(([k,a,b])=>`<div><span>${k}</span><b>${a}</b><small>${esc(b)}</small></div>`).join('')+`</div></div></details>`}
-  h+=`<div class="bminfo">${mapLegend(cr,cz)}<p class="bhint">Tap an area to see its peaks. Number = best score at the chosen time. Under each name: size at the shore, energy, wind (off = from land, on = from sea) at the best peak.</p></div>`;
+  h+=`<div class="bminfo">${mapLegend(cr,cz)}<p class="bhint">Tap an area to pick one of its peaks. Number = best score at the chosen time, all levels. Under each name: size at the shore, energy, wind (off = from land, on = from sea) at the best peak.</p></div>`;
   return h}
 function mapView(){
-  const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const q=norm(BQ).trim();const list=BVIEW==='list'||!!q;
-  let h=`<div class="board"><div class="btop"><div><h2>Pick your spot</h2>${REGS().length>1?`<div class="breg">${regionSeg()}</div>`:''}<small>${esc(When(S.day,S.hr))} · score for ${LV[P.L].toLowerCase()}</small></div>${S.back?'<button class="xbtn dk" data-x="1" aria-label="Close" title="Close">×</button>':''}</div>
+  const list=BVIEW==='list'||!!BQ.trim();
+  let h=`<div class="board"><div class="btop"><div><h2>Pick your spot</h2>${REGS().length>1?`<div class="breg">${regionSeg()}</div>`:''}<small>${pickSub()}</small></div>${S.back?'<button class="xbtn dk" data-x="1" aria-label="Close" title="Close">×</button>':''}</div>
   <div class="brow"><div class="bseg"><button data-bv="list" aria-pressed="${list}">List</button><button data-bv="map" aria-pressed="${!list}">Map</button></div><label class="bsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bq" type="search" placeholder="Search a spot" value="${esc(BQ)}" autocomplete="off"></label></div>`;
-  if(list){let n=0;const ws=t=>(' '+norm(t).replace(/[^a-z0-9]+/g,' ')).includes(' '+q.replace(/[^a-z0-9]+/g,' ').trim());
-    h+=`<div class="blist">`;for(const z of zonesL()){const zm=q&&ws(z);const r=zoneRow(z,q?(s=>zm||ws(s.name)):null);if(r){h+=r;n++}}
-    if(q&&!n)h+=`<p class="bempty">No spot matches. Try a town name (Le Moule, Sainte-Anne…).</p>`;h+=`</div>`}
+  if(list)h+=`<div class="pkl">${pickRows(BQ)}</div>`;
   else h+=`<div class="bmap">${boardMap()}</div>`;
   return h+`</div>`}
 /* semaine */
@@ -1593,7 +1555,7 @@ function weekView(){
 /* moi */
 /* Favoris : on les ajoute et on les retire ici (étoile pleine = favori). */
 function favBox(){const fr=id=>{const s=byId[id];return s?`<button class="favr" data-fav="${id}" aria-pressed="true"><span><b>${esc(s.name)}</b><small>${esc(s.zone)}</small></span><i>★</i></button>`:''};
-  const others=SPORD().filter(s=>!P.favs.includes(s.id));
+  const others=SP.slice().sort((a,b)=>D.zones.indexOf(a.zone)-D.zones.indexOf(b.zone)).filter(s=>!P.favs.includes(s.id));
   return `<div class="box" id="favbox"><h3>Your favourites</h3><p class="small">Tap the star to add or remove a spot.</p><div class="favg">${P.favs.length?P.favs.map(fr).join(''):'<p class="small">No favourites yet.</p>'}</div><p class="sec" style="margin:10px 0 5px">Add</p><div class="favg">${others.map(s=>`<button class="favr" data-fav="${s.id}" aria-pressed="false"><span><b>${esc(s.name)}</b><small>${esc(s.zone)}</small></span><i>☆</i></button>`).join('')}</div></div>`}
 function meView(){
   const L=P.L;const nxt=(()=>{for(let d=0;d<DATES.length;d++)for(let h=0;h<NH;h++){if(isPast(d,h))continue;for(const id of P.favs){const v=SC(id,d,h,L);if(v!=null&&v>=P.thr)return {d,h,s:byId[id],v}}}return null})();
@@ -1769,7 +1731,7 @@ function freeView(){const d=FREE.d,a=FREE.h,e=Math.min(NH,a+FREE.n);const hrs=[]
   ${rows.length>6?`<button class="link" data-fall="1">${FREE.all?'Show less':'Show '+(rows.length-6)+' more'}</button>`:''}
   ${hid?`<p class="hint">Hidden as too hard for your level: ${hid}. Change your level at the top of the screen.</p>`:''}
   </div></div>`}
-function sheetView(){if(S.sheet==='__free')return freeView();if(S.sheet==='__rel')return relView();const s=byId[S.sheet];if(!s)return '';const v=SC(s.id,S.day,S.hr,P.L);
+function sheetView(){if(S.sheet==='__free')return freeView();if(S.sheet==='__rel')return relView();if(S.sheet==='__zone')return zonePick();const s=byId[S.sheet];if(!s)return '';const v=SC(s.id,S.day,S.hr,P.L);
   const q=x=>x&&x!=='?'?esc(x):'<span class="small">Unknown: no source gives it</span>';
   const ty=stype(s);
   const rows=[['Type',ty?esc(ty[0])+(s.tsrc?` <a href="${esc(s.tsrc)}" target="_blank" rel="noopener">source</a>`:''):'<span class="small">Type not confirmed: no reliable source</span>'],['Bottom',q(s.bottom)],['Wave',q(s.wave)],['Working swell',q(s.swell)],['Tide',q(s.tide)],['Best wind',q(s.wind)],
@@ -1812,7 +1774,6 @@ function render(keep){applyTheme();
   $('tabs').innerHTML=Object.keys(TABN).map(k=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${TABN[k]}</button>`).join('');
   [...$('sport').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===(S.wing?'wing':S.kite?'kite':'surf')));
   renderTime();
-  bindSpbar();
   $('layer').innerHTML=(S.lvpop?lvPop():'')+(S.sheet?sheetView():'')+(S.ob!=null?obView():'')+(S.gl?glPop():'');
   glossify($('main'));if(S.sheet)glossify($('layer'));
   document.body.style.overflow=S.sheet||S.ob!=null?'hidden':'';
@@ -1878,10 +1839,11 @@ function act(e){const t=e.target;
   if((b=q('[data-popclose]'))&&(b===t||b.tagName==='BUTTON')){S.lvpop=false;render(true);return}
   if((b=q('[data-close]'))&&(b===t||b.tagName==='BUTTON')){S.sheet=null;render(true);return}
   if((b=q('[data-fav]'))){const id=b.dataset.fav;P.favs=P.favs.includes(id)?P.favs.filter(x=>x!==id):[...P.favs,id];save();render(true);return}
-  if((b=q('[data-sw]'))){swSpot(+b.dataset.sw);return}
   if((b=q('.stmap[data-tab]'))){if(b.dataset.bv){BVIEW=b.dataset.bv;BZONE=null;BQ='';try{localStorage.setItem('sc_bview',BVIEW)}catch(x){}}S.back=S.tab==='verdict'?'verdict':null;S.tab=b.dataset.tab;S.zone=null;render();return}
   if((b=q('[data-bv]'))){BVIEW=b.dataset.bv;BZONE=null;BQ='';try{localStorage.setItem('sc_bview',BVIEW)}catch(x){}render(true);return}
-  if((b=q('[data-bz]'))){BZONE=b.dataset.bz;render(true);requestAnimationFrame(()=>{const z=document.querySelector('.bmap .zrow');if(z){const r=z.getBoundingClientRect(),tb=$('tabs').getBoundingClientRect().top;if(r.bottom>tb-8)scrollBy({top:r.bottom-tb+16,behavior:'smooth'})}});return}
+  if((b=q('.bmsvg svg'))){/* le doigt vise large : le rond le plus proche gagne, sinon le nom touché */
+    let n=null;b.querySelectorAll('.zb').forEach(g=>{const c=g.querySelector('circle').getBoundingClientRect(),d=Math.hypot(e.clientX-c.left-c.width/2,e.clientY-c.top-c.height/2);if(!n||d<n.d)n={g,d}});
+    const g=n&&n.d<=20?n.g:q('.zb')||(n&&n.d<=44?n.g:null);if(!g)return;BZONE=g.dataset.bz;S.sheet='__zone';render(true);return}
   if((b=q('[data-x]'))){closeTop();return}
   if((b=q('[data-pin]'))){S.pin=b.dataset.pin;S.sheet=null;S.back=null;S.tab='verdict';render();return}
   if((b=q('[data-unpin]'))){S.pin=null;render(true);return}
