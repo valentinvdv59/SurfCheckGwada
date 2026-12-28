@@ -667,7 +667,9 @@ function score(r,L,spot){
 function score1(r,L,spot){let s=raw(r,L,spot);if(L>0&&(r.hb??0)<rangeOf(L,spot)[1])s=Math.max(s,Math.min(6,clamp(score1(r,L-1,spot),0,10)-2));return s}
 function raw(r,L,spot){
   const [mn,lo,hi,mx]=rangeOf(L,spot);const h=r.hb;let size;
-  if(h<mn)size=h/mn*2;else if(h<lo)size=2+(h-mn)/(lo-mn)*7;else if(h<=hi)size=9+(1-Math.abs((h-(lo+hi)/2)/((hi-lo)/2)))*1;else if(h<mx)size=9-(h-hi)/(mx-hi)*7;else size=Math.max(0,2-(h-mx)*2);
+  /* 28 déc. 2026 : note étalonnée. La taille seule donne 7 à 8 (avant 9 à 10, presque tout finissait à 10) ;
+     le 10 demande en plus une houle longue (12 s et plus, +1,2) et un vent de terre léger (+0,8). */
+  if(h<mn)size=h/mn*2;else if(h<lo)size=2+(h-mn)/(lo-mn)*5;else if(h<=hi)size=7+(1-Math.abs((h-(lo+hi)/2)/((hi-lo)/2)));else if(h<mx)size=7-(h-hi)/(mx-hi)*5;else size=Math.max(0,2-(h-mx)*2);
   let s=size;const sp=r.sp??r.tp??0;
   let per=sp<6?-1.6:sp<7.5?-0.8:sp<9?0:sp<12?0.8:1.2;if(L===0&&sp>=12)per=-0.3;s+=per;
   const ws=r.ws??0,rel=r.rel;let wpen=0;
