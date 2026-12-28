@@ -387,6 +387,7 @@ details.layer{margin-top:8px;border-radius:14px}details.layer>summary{padding:9p
 .bsearch input::placeholder{font-size:14px}.bsearch input:placeholder-shown::-webkit-search-cancel-button{display:none}
 .psub{display:block;font-size:12.5px;color:var(--mut)}
 .srcb{margin-bottom:8px!important}
+.psort{display:flex;background:rgba(0,0,0,.22);border-radius:10px;padding:3px}.psort button{flex:1;border:0;background:none;color:var(--heroInk);font:inherit;font-size:13px;font-weight:700;padding:7px 9px;border-radius:8px;cursor:pointer}.psort button[aria-pressed=true]{background:var(--heroInk);color:var(--hero2)}
 .pkl{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .pkr{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:4px 11px 4px 6px;border:1.5px solid transparent;border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .pkr .pn{flex:1;min-width:0;line-height:1.2}.pkr .pn b,.pkr .pn small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pkr .pn b{font-size:14.5px}.pkr small{font-size:11.5px;font-weight:500;opacity:.72}
@@ -998,12 +999,13 @@ function tiles(r,s){const E=ev(r,s),L=P.L,[mn,lo,hi,mx]=rangeOf(L,s),h=r.hb??0,p
    +B('Air','neutral',r.ta==null?'–':fmt(r.ta,0),'°C',`Pluie ${r.pp??0} %`,tag(u>=8?'no':u>=3?'mid':'go',`UV ${fmt(u,0)} ${uw}`),'UV à 8 ou plus : crème, lycra et chapeau.')}
 function planche(h){const L=P.L;if(L===0)return h<0.9?'Mousse ou longboard de 8 à 9 pieds.':'Mousse épaisse, et reste dans la mousse du bord.';if(h<0.7)return 'Longboard ou gros fish : ça manque de puissance.';if(h<1.4)return L<=2?'Fish, hybride ou funboard.':'Fish ou petit board à volume.';return L<=2?'Hybride ou shortboard que tu maîtrises.':'Shortboard, step-up si ça grossit.'}
 /* ---------- barre de temps ---------- */
-function ribScores(day){return Array.from({length:NH},(_,h)=>{const b=bestAt(day,h);return b?b.v:null})}
+/* Jours et heures du haut : le spot choisi s'il y en a un, sinon le meilleur spot de chaque heure. */
+function ribScores(day){if(S.pin)return Array.from({length:NH},(_,h)=>SC(S.pin,day,h,P.L));return Array.from({length:NH},(_,h)=>{const b=bestAt(day,h);return b?b.v:null})}
 function renderTime(){
   {const c=$('srcchip'),t=D.at?SCEngine.hm(D.at,D.off):'';c.className='src '+(D.src==='live'?'live':'old');c.textContent=D.src==='live'?'En direct · '+t:D.src==='cache'?'Hors ligne · '+t:'Figé · '+t;c.title=D.src==='live'?'Prévisions chargées en direct à '+t+'. Touche pour actualiser.':srcWhy()+' Touche pour réessayer.';c.onclick=()=>{try{sessionStorage.setItem('sc_force','1')}catch(e){}location.reload()}}
   $('days').innerHTML=DATES.map((d,i)=>{const m=Math.max(...(S.wing?wingRib:S.kite?kiteRib:ribScores)(i).filter((v,h)=>v!=null&&!isPast(i,h)),0);return `<button data-day="${i}" aria-pressed="${i===S.day}"${dayAhead(i)>=7?' class="far" title="Prévision lointaine, moins fiable"':''}><span>${i===0&&!stale?'Auj.':JC[dow(i)]} <small>${dnum(i)}</small></span><i style="background:${col(m)}"></i></button>`}).join('');
   const rib=$('rib');if(rib.children.length!==NH)rib.innerHTML='<i></i>'.repeat(NH);
-  const sc=S.wing?wingRib(S.day):S.kite?kiteRib(S.day):S.pin?Array.from({length:NH},(_,h)=>SC(S.pin,S.day,h,P.L)):ribScores(S.day);
+  const sc=S.wing?wingRib(S.day):S.kite?kiteRib(S.day):ribScores(S.day);
   [...rib.children].forEach((c,h)=>{c.style.background=col(sc[h]);c.className=(h===S.hr?'on':'')+(isPast(S.day,h)?' past':'')});
   rib.setAttribute('aria-valuetext',When(S.day,S.hr));
   $('rlab').innerHTML=`<span class="dl">${JOURS[dow(S.day)][0].toUpperCase()+JOURS[dow(S.day)].slice(1)}</span><span class="ds">${JC[dow(S.day)]}</span> ${dnum(S.day)} ${MOIS[+DATES[S.day].slice(5,7)-1]} · ${HH(H0+S.hr)}`;
@@ -1041,13 +1043,16 @@ function tideBlock(s,day){const v=Array.from({length:NH},(_,h)=>{const r=R(s.id,
 /* Choix du spot (28 déc. 2026) : seulement par la carte et la liste, rien sur l'accueil (demande de Valentin). Lignes communes aux deux : une ligne par spot, tout est visible sans défiler de côté, un toucher choisit. */
 const normT=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const spMatch=(s,q)=>!q||(' '+normT(s.name)).includes(' '+q)||(' '+normT(s.zone)).includes(' '+q);
-/* Liste et carte : toujours par commune, du mieux au moins bien noté, note du niveau le mieux servi (comme « Best of all »), quel que soit le niveau choisi. */
+/* Deux classements au choix dans la liste (Valentin, 28 déc. 2026) : par note (tous les spots, sans commune) et par commune. Note du niveau le mieux servi (comme « Best of all »), quel que soit le niveau choisi. */
+let PSORT='note';try{PSORT=localStorage.getItem('sc_psort')==='zone'?'zone':'note'}catch(e){}
 const byNote=(a,b)=>(SCG(b.id,S.day,S.hr)??-1)-(SCG(a.id,S.day,S.hr)??-1);
-function pickRow(s){const r=R(s.id,S.day,S.hr),v=SCG(s.id,S.day,S.hr),c=cur(),on=c&&c.s.id===s.id,lv=['tous niveaux','inter. et plus','confirmés','experts'][s.min??0];
-  return `<button class="pkr" data-pin="${s.id}" aria-pressed="${!!on}"><span class="pill" style="background:${col(v)}">${fmt(v)}</span><span class="pn"><b>${esc(s.name)}${P.favs.includes(s.id)?' <i class="fv">★</i>':''}</b><small>${lv}</small></span><span class="pi">${v==null?'':WORD(v)}<small>${r&&r.hb!=null?fmt(r.hb)+' m':''}</small></span></button>`}
+function pickRow(s,z){const r=R(s.id,S.day,S.hr),v=SCG(s.id,S.day,S.hr),c=cur(),on=c&&c.s.id===s.id,lv=['tous niveaux','inter. et plus','confirmés','experts'][s.min??0];
+  return `<button class="pkr" data-pin="${s.id}" aria-pressed="${!!on}"><span class="pill" style="background:${col(v)}">${fmt(v)}</span><span class="pn"><b>${esc(s.name)}${P.favs.includes(s.id)?' <i class="fv">★</i>':''}</b><small>${z===true?esc(s.zone==='Capesterre-Belle-Eau'?'Capesterre':s.zone)+' · ':''}${lv}</small></span><span class="pi">${v==null?'':WORD(v)}<small>${r&&r.hb!=null?fmt(r.hb)+' m':''}</small></span></button>`}
 function pickRows(q0){const q=normT(q0||'');const L=SP.filter(s=>spMatch(s,q));
   if(!L.length)return '<p class="bempty">Aucun spot ne correspond. Essaie le nom d’une commune (Le Moule, Sainte-Anne…).</p>';
+  if(PSORT==='note')return L.sort(byNote).map(s=>pickRow(s,true)).join('');
   return zonesL().map(z=>{const l=L.filter(s=>s.zone===z).sort(byNote);return l.length?`<div class="pkz">${esc(z)}</div>`+l.map(pickRow).join(''):''}).join('')}
+const pickSort=()=>`<div class="psort" role="group" aria-label="Ordre de la liste"><button data-psort="note" aria-pressed="${PSORT==='note'}">Par note</button><button data-psort="zone" aria-pressed="${PSORT==='zone'}">Par commune</button></div>`;
 const pickHead=(t,sub)=>`<div class="shead"><i class="grab"></i><div class="xrow"><h2>${t}</h2><button class="xbtn" data-x="1" aria-label="Fermer" title="Fermer">×</button></div><small class="psub">${sub}</small>`;
 const pickSub=()=>`${esc(When(S.day,S.hr))} · note tous niveaux`;
 function zonePick(){const z=BZONE,l=SP.filter(s=>s.zone===z).sort(byNote);if(!l.length)return '';
@@ -1549,7 +1554,7 @@ function mapView(){
   const list=BVIEW==='list'||!!BQ.trim();
   let h=`<div class="board"><div class="btop"><div><h2>Choisis ton spot</h2>${REGS().length>1?`<div class="breg">${regionSeg()}</div>`:''}<small>${pickSub()}</small></div>${S.back?'<button class="xbtn dk" data-x="1" aria-label="Fermer" title="Fermer">×</button>':''}</div>
   <div class="brow"><div class="bseg"><button data-bv="list" aria-pressed="${list}">Liste</button><button data-bv="map" aria-pressed="${!list}">Carte</button></div><label class="bsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bq" type="search" placeholder="Chercher un spot" value="${esc(BQ)}" autocomplete="off"></label></div>`;
-  if(list)h+=`<div class="pkl">${pickRows(BQ)}</div>`;
+  if(list)h+=`${pickSort()}<div class="pkl">${pickRows(BQ)}</div>`;
   else h+=`<div class="bmap">${boardMap()}</div>`;
   return h+`</div>`}
 /* semaine */
@@ -1853,6 +1858,7 @@ function act(e){const t=e.target;
   if((b=q('[data-fav]'))){const id=b.dataset.fav;P.favs=P.favs.includes(id)?P.favs.filter(x=>x!==id):[...P.favs,id];save();render(true);return}
   if((b=q('.stmap[data-tab]'))){if(b.dataset.bv){BVIEW=b.dataset.bv;BZONE=null;BQ='';try{localStorage.setItem('sc_bview',BVIEW)}catch(x){}}S.back=S.tab==='verdict'?'verdict':null;S.tab=b.dataset.tab;S.zone=null;render();return}
   if((b=q('[data-bv]'))){BVIEW=b.dataset.bv;BZONE=null;BQ='';try{localStorage.setItem('sc_bview',BVIEW)}catch(x){}render(true);return}
+  if((b=q('[data-psort]'))){PSORT=b.dataset.psort;try{localStorage.setItem('sc_psort',PSORT)}catch(x){}render(true);return}
   if((b=q('.bmsvg svg'))){/* le doigt vise large : le rond le plus proche gagne, sinon le nom touché */
     let n=null;b.querySelectorAll('.zb').forEach(g=>{const c=g.querySelector('circle').getBoundingClientRect(),d=Math.hypot(e.clientX-c.left-c.width/2,e.clientY-c.top-c.height/2);if(!n||d<n.d)n={g,d}});
     const g=n&&n.d<=20?n.g:q('.zb')||(n&&n.d<=44?n.g:null);if(!g)return;BZONE=g.dataset.bz;S.sheet='__zone';render(true);return}
