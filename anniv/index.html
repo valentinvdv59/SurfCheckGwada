@@ -126,6 +126,10 @@ li.vok{border-color:var(--yes)}
 <div id="msg"></div>
 </main>
 
+<noscript><p style="padding:14px;margin:14px;border:2px solid #c0392b;border-radius:12px;font-weight:600">JavaScript est désactivé dans ce navigateur : la liste ne peut pas s'afficher. Active-le dans les réglages de Safari, ou ouvre ce lien dans Chrome.</p></noscript>
+<script>
+window.addEventListener('error',function(e){try{var m=document.getElementById('msg');if(m){m.style.color='#c0392b';m.textContent='Erreur de chargement : '+(e.message||'inconnue')+' (ligne '+(e.lineno||'?')+'). Fais une capture et envoie-la à Valentin.';}}catch(x){}});
+</script>
 <script>
 {
 const SEED = ['Flo Baudouin','Simon Baupin','Thibault Barbafieri','Alex Cassus','Christophe Calmet','Clem le DJ','Dalia','Hugo Del','Axou','Alfonso','Jeanne','Joe','Lara','Mahault','Mathieu Charrière','Maude','Ophélie','Laurent','Filou','Pierrick','Robin','Léonard','Lélia','Nathan','Zoé','Nelson','Charlie Martin','Mano','Nathalie','Raphaël Lacour','Toto Sadoun','Carl Samo','Flo SBH','Scaro','Sunshine','Yuji','Tati','Cosimo','Théo','Léa','Erwin','Marie-Jeanne','Elsa','Gauthier','Luna','Eléa','Inès','Mathieu Roblin','Arnaud Chevalier','Charlie','Vincent de Comète','Salomé','Patrice','Gwen','Elliot','Julien','Swan','Mathias','Laurie','Emeline','Paul','Inès de Canal 10 (prénom à vérifier)','Félix (pote d\'Axou)','Aude','Florian','Dimitri','Vito','Mathis','Salim','Thibaut Surf','Louise Surf','Zindien','Nico Felous','Chouche','Adrien Kadji','Jeanne de Nico','Amandine','Jordan'];
